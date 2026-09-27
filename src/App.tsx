@@ -19,8 +19,10 @@ import ManufacturingCapabilities from './components/ManufacturingCapabilities';
 import AboutUs from './components/AboutUs';
 import QuoteBuilder from './components/QuoteBuilder';
 import { PRODUCTS } from './data';
-import { Product } from './types';
+import { Product, CartItem } from './types';
 import { X } from 'lucide-react';
+
+const CART_STORAGE_KEY = 'md_autotech_cart_v1';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('home');
@@ -28,21 +30,53 @@ export default function App() {
   const [quoteModalProduct, setQuoteModalProduct] = useState<string>('');
   const [quoteModalBusinessType, setQuoteModalBusinessType] = useState<string>('Dealer');
 
+  // User cache: Cart initialized from localStorage
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {
+      console.error('Failed to load cart from cache', e);
+    }
+    return [];
+  });
+
+  // Sync cart to user cache (localStorage)
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    } catch (e) {
+      console.error('Failed to save cart to cache', e);
+    }
+  }, [cartItems]);
+
+  // Anti-scroll: Prevent body background scrolling when quotation popup is open
+  useEffect(() => {
+    if (quoteModalOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [quoteModalOpen]);
+
   // Handle mobile hardware back button and browser history
   useEffect(() => {
-    // Set initial history state
     if (!window.history.state) {
       window.history.replaceState({ tab: 'home' }, '', '#home');
     }
 
-    const handlePopState = (e: PopStateEvent) => {
-      // If modal is open, back button closes modal first
+    const handlePopState = () => {
       if (quoteModalOpen) {
         setQuoteModalOpen(false);
         return;
       }
       
-      // Navigate directly to home tab and scroll to absolute top (Hero Section start)
       setActiveTab('home');
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
@@ -71,9 +105,34 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleAddToCart = (productId: string, quantity = 50) => {
+    setCartItems((prev) => {
+      const idx = prev.findIndex((it) => it.productId === productId);
+      if (idx >= 0) {
+        const updated = [...prev];
+        updated[idx] = {
+          ...updated[idx],
+          quantity: updated[idx].quantity + quantity,
+        };
+        return updated;
+      }
+      return [...prev, { productId, quantity }];
+    });
+  };
+
+  const handleClearCart = () => {
+    setCartItems([]);
+    try {
+      localStorage.removeItem(CART_STORAGE_KEY);
+    } catch (e) {}
+  };
+
   const handleOpenQuoteModal = (productName?: string, businessType?: string) => {
-    if (productName) setQuoteModalProduct(productName);
-    else setQuoteModalProduct('');
+    if (productName) {
+      setQuoteModalProduct(productName);
+    } else {
+      setQuoteModalProduct('');
+    }
     if (businessType) setQuoteModalBusinessType(businessType);
     else setQuoteModalBusinessType('Dealer');
     setQuoteModalOpen(true);
@@ -86,11 +145,12 @@ export default function App() {
   return (
     <div className="min-h-screen w-full bg-white text-slate-900 font-sans flex flex-col justify-between selection:bg-red-600 selection:text-white" id="mdautotech-portal">
       
-      {/* 1. Global Navigation Header */}
+      {/* 1. Global Navigation Header with Cart Badge */}
       <Header
         activeTab={activeTab}
         setActiveTab={handleTabChange}
         onOpenQuoteModal={() => handleOpenQuoteModal()}
+        cartCount={cartItems.length}
       />
 
       {/* 2. Main Content Container */}
@@ -137,6 +197,8 @@ export default function App() {
           <div className="max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-6">
             <ProductCatalog
               onOpenQuoteModal={(prodName) => handleOpenQuoteModal(prodName)}
+              onAddToCart={handleAddToCart}
+              cartItems={cartItems}
             />
           </div>
         )}
@@ -166,32 +228,35 @@ export default function App() {
 
       </main>
 
-      {/* 3. Global Wholesale Quote Modal */}
+      {/* 3. Global Wholesale Quote Modal - Does NOT close on clicking empty space, only on close button or discard */}
       {quoteModalOpen && createPortal(
         <div
-          onClick={() => setQuoteModalOpen(false)}
-          className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 cursor-pointer"
+          className="fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 select-none cursor-default"
         >
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white border border-slate-200/90 max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-3xl p-4 sm:p-7 shadow-2xl relative space-y-3 my-auto cursor-default"
+            className="bg-white border border-slate-200/90 max-w-2xl w-full rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl relative cursor-default select-text max-h-[94vh] flex flex-col overflow-hidden"
           >
+            {/* Close Button - Explicit close action */}
             <button
               onClick={() => setQuoteModalOpen(false)}
-              className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-mono font-bold text-[11px] sm:text-xs uppercase tracking-wider rounded-full shadow-md transition-all border border-slate-700 flex items-center gap-1 cursor-pointer z-30 group hover:scale-105"
+              className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 px-2.5 sm:px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white font-mono font-bold text-[10px] sm:text-xs uppercase tracking-wider rounded-full shadow-md transition-all border border-slate-700 flex items-center gap-1 cursor-pointer z-30 group hover:scale-105"
               aria-label="Close modal"
+              title="Close quotation"
             >
               <span>CLOSE</span>
-              <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white group-hover:rotate-90 transition-transform duration-300" />
+              <X className="w-3.5 h-3.5 text-white group-hover:rotate-90 transition-transform duration-300" />
             </button>
 
-            <QuoteBuilder
-              initialProductName={quoteModalProduct}
-              initialBusinessType={quoteModalBusinessType}
-              onSuccessSubmitted={() => {
-                setTimeout(() => setQuoteModalOpen(false), 3000);
-              }}
-            />
+            <div className="overflow-y-auto pr-0.5">
+              <QuoteBuilder
+                initialProductName={quoteModalProduct}
+                initialBusinessType={quoteModalBusinessType}
+                cartItems={cartItems}
+                onUpdateCart={setCartItems}
+                onClearCart={handleClearCart}
+                onCloseModal={() => setQuoteModalOpen(false)}
+              />
+            </div>
           </div>
         </div>,
         document.body

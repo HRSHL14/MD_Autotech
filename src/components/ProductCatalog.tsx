@@ -5,17 +5,19 @@
 
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, Filter, ArrowRight, CheckCircle2, ChevronRight, Download, X, MessageSquare, Shield } from 'lucide-react';
+import { Search, Filter, ArrowRight, CheckCircle2, ChevronRight, Download, X, MessageSquare, Shield, ShoppingCart } from 'lucide-react';
 import { PRODUCTS } from '../data';
-import { Product } from '../types';
+import { Product, CartItem } from '../types';
 import ScrollReveal from './ScrollReveal';
 
 interface ProductCatalogProps {
   onOpenQuoteModal: (productName?: string) => void;
   targetProductId?: string | null;
+  onAddToCart?: (productId: string) => void;
+  cartItems?: CartItem[];
 }
 
-export default function ProductCatalog({ onOpenQuoteModal }: ProductCatalogProps) {
+export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItems }: ProductCatalogProps) {
   const [selectedBrand, setSelectedBrand] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
@@ -61,14 +63,6 @@ export default function ProductCatalog({ onOpenQuoteModal }: ProductCatalogProps
               Suspension Products &amp; Applications
             </h1>
           </div>
-
-          <button
-            onClick={() => onOpenQuoteModal()}
-            className="hidden md:flex cursor-pointer px-5 py-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider items-center gap-2 rounded-full shadow-md transition-all self-start md:self-auto shrink-0 border border-slate-700"
-          >
-            <span>Request Wholesale Price Sheet</span>
-            <ArrowRight className="w-4 h-4 text-white" />
-          </button>
         </div>
 
         {/* 2. Main B2B Catalogue Grid */}
@@ -152,8 +146,7 @@ export default function ProductCatalog({ onOpenQuoteModal }: ProductCatalogProps
                 {filteredProducts.map((prod) => (
                   <div
                     key={prod.id}
-                    onClick={() => onOpenQuoteModal(prod.name)}
-                    className="bg-white border border-slate-200 rounded-xl sm:rounded-3xl p-2 sm:p-4 lg:p-5 hover:border-red-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1.5 flex flex-col justify-between group relative overflow-hidden h-full shadow-xs cursor-pointer"
+                    className="bg-white border border-slate-200 rounded-xl sm:rounded-3xl p-2 sm:p-4 lg:p-5 hover:border-slate-300 hover:shadow-md transition-all duration-300 flex flex-col justify-between group relative overflow-hidden h-full shadow-xs"
                   >
                     <div>
                       {/* Image Viewport Container: Wider presentation */}
@@ -182,11 +175,37 @@ export default function ProductCatalog({ onOpenQuoteModal }: ProductCatalogProps
                       </div>
                     </div>
 
-                    {/* Component Name in Small Font */}
-                    <div className="pt-1.5 sm:pt-2.5 mt-1.5 sm:mt-2.5 border-t border-slate-100 px-0.5">
+                    {/* Component Name & Small Add to Cart Button */}
+                    <div className="pt-1.5 sm:pt-2 mt-1.5 sm:mt-2 border-t border-slate-100 px-0.5 flex items-center justify-between gap-1.5">
                       <p className="text-[9px] sm:text-xs text-slate-500 font-sans font-medium truncate">
                         {prod.category}
                       </p>
+                      {onAddToCart && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onAddToCart(prod.id);
+                          }}
+                          className={`cursor-pointer px-2 sm:px-2.5 py-1 text-[9px] sm:text-[10px] font-mono font-bold rounded-md border transition-all flex items-center gap-1 shrink-0 ${
+                            cartItems?.some((item) => item.productId === prod.id)
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                              : 'bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border-red-200 hover:border-red-600 shadow-2xs active:scale-95'
+                          }`}
+                          title={
+                            cartItems?.some((item) => item.productId === prod.id)
+                              ? `${cartItems.find((item) => item.productId === prod.id)?.quantity} units in quote cart (Click to add +50)`
+                              : 'Add 50 units to Quote Cart'
+                          }
+                        >
+                          <ShoppingCart className="w-3 h-3" />
+                          <span>
+                            {cartItems?.some((item) => item.productId === prod.id)
+                              ? `${cartItems.find((item) => item.productId === prod.id)?.quantity} in Cart`
+                              : '+ Cart'}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}

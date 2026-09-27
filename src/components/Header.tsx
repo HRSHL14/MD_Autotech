@@ -4,15 +4,16 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Phone, Mail, Menu, X, ShieldCheck, ArrowRight, Lock, MessageSquare, Home } from 'lucide-react';
+import { Phone, Mail, Menu, X, ShieldCheck, ArrowRight, Lock, MessageSquare, Home, ShoppingCart } from 'lucide-react';
 
 interface HeaderProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   onOpenQuoteModal?: (productName?: string) => void;
+  cartCount?: number;
 }
 
-export default function Header({ activeTab, setActiveTab, onOpenQuoteModal }: HeaderProps) {
+export default function Header({ activeTab, setActiveTab, onOpenQuoteModal, cartCount }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
@@ -150,12 +151,35 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal }: He
                 if (onOpenQuoteModal) onOpenQuoteModal();
                 else setActiveTab('contact');
               }}
-              className="hidden sm:flex cursor-pointer px-6 py-2.5 bg-gradient-to-r from-red-600 via-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-full shadow-md hover:shadow-lg transition-all items-center gap-2 border border-red-500/40"
+              className="hidden sm:flex cursor-pointer px-5 py-2.5 bg-gradient-to-r from-red-600 via-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-full shadow-md hover:shadow-lg transition-all items-center gap-2 border border-red-500/40 relative"
               id="header-contact-cta"
             >
+              <ShoppingCart className="w-3.5 h-3.5 text-white" />
               <span>GET QUOTATION</span>
+              {typeof cartCount === 'number' && cartCount > 0 && (
+                <span className="bg-white text-red-600 text-[11px] font-mono font-black px-1.5 py-0.2 rounded-full shadow-xs">
+                  {cartCount}
+                </span>
+              )}
               <ArrowRight className="w-3.5 h-3.5 text-white" />
             </button>
+
+            {/* Mobile Cart Button (shown if cart has items) */}
+            {typeof cartCount === 'number' && cartCount > 0 && (
+              <button
+                onClick={() => {
+                  if (onOpenQuoteModal) onOpenQuoteModal();
+                }}
+                className="sm:hidden p-2.5 bg-red-600 hover:bg-red-700 text-white rounded-full shadow-md transition-all shrink-0 cursor-pointer border border-red-500 flex items-center justify-center relative active:scale-95"
+                aria-label="View Quote Cart"
+                title="View Quote Cart"
+              >
+                <ShoppingCart className="w-4 h-4 text-white" />
+                <span className="absolute -top-1 -right-1 bg-slate-950 text-white font-mono font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center border border-white">
+                  {cartCount}
+                </span>
+              </button>
+            )}
 
             {/* Mobile Home Icon Button */}
             <button
@@ -203,9 +227,15 @@ export default function Header({ activeTab, setActiveTab, onOpenQuoteModal }: He
                   else setActiveTab('contact');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-extrabold text-xs uppercase tracking-wider text-center rounded-full shadow-md transition-all"
+                className="w-full py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-extrabold text-xs uppercase tracking-wider text-center rounded-full shadow-md transition-all flex items-center justify-center gap-2"
               >
-                GET QUOTATION
+                <ShoppingCart className="w-4 h-4 text-white" />
+                <span>GET QUOTATION</span>
+                {typeof cartCount === 'number' && cartCount > 0 && (
+                  <span className="bg-white text-red-600 font-mono font-black text-xs px-2 py-0.5 rounded-full shadow-xs">
+                    {cartCount} {cartCount === 1 ? 'item' : 'items'}
+                  </span>
+                )}
               </button>
               <a
                 href={whatsappDirectUrl}

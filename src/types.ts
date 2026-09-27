@@ -29,6 +29,16 @@ export interface Product {
   };
 }
 
+export interface QuoteItemRequest {
+  productId: string;
+  quantity: number;
+}
+
+export interface CartItem {
+  productId: string;
+  quantity: number;
+}
+
 export interface QuoteRequest {
   id: string;
   customerName: string;
@@ -37,9 +47,10 @@ export interface QuoteRequest {
   phone: string;
   city: string;
   businessType: 'Distributor' | 'Dealer' | 'Retailer' | 'Workshop / Service Centre' | 'Other';
-  vehicleModel: string;
-  productInterest: string;
-  quantityTier: '50' | '100' | '500+';
+  vehicleModel?: string;
+  productInterest?: string;
+  quantityTier?: '50' | '100' | '500+' | string;
+  items?: QuoteItemRequest[];
   message?: string;
   status: 'pending' | 'reviewed' | 'approved';
   createdAt: string;
