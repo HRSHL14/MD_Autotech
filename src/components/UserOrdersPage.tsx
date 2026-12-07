@@ -82,10 +82,6 @@ export default function UserOrdersPage({
     }
   }, []);
 
-  // Check if admin is currently logged in via session
-  const isAdminLoggedIn = typeof window !== 'undefined' && (sessionStorage.getItem('md_admin_auth') === 'true' || localStorage.getItem('md_admin_auth') === 'true');
-  const [adminViewAll, setAdminViewAll] = useState(false);
-
   // Fetch orders from database / storage
   const loadOrders = async () => {
     setIsRefreshing(true);
@@ -117,11 +113,6 @@ export default function UserOrdersPage({
   // 1. Isolate orders strictly to the current logged in partner or session
   const userOrders = useMemo(() => {
     if (!userLoaded) return [];
-
-    // Authorized admin toggle to inspect full company pipeline if explicitly chosen
-    if (isAdminLoggedIn && adminViewAll) {
-      return allOrders;
-    }
 
     // 1. When a Partner is logged in:
     if (currentUser) {
@@ -201,7 +192,7 @@ export default function UserOrdersPage({
 
     // Default for guest with no search: return empty array so NO other companies' orders are leaked!
     return [];
-  }, [allOrders, currentUser, userLoaded, isAdminLoggedIn, adminViewAll, searchQuery]);
+  }, [allOrders, currentUser, userLoaded, searchQuery]);
 
   // Close tracking modal if the currently tracked order is removed
   useEffect(() => {
@@ -395,21 +386,6 @@ export default function UserOrdersPage({
 
             {/* Quick Actions / User Status */}
             <div className="flex flex-wrap items-center gap-2.5">
-              {isAdminLoggedIn && (
-                <button
-                  onClick={() => setAdminViewAll(!adminViewAll)}
-                  title="Toggle between viewing your personal orders and the entire company ledger"
-                  className={`cursor-pointer px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
-                    adminViewAll
-                      ? 'bg-amber-500 text-slate-950 border-amber-400 font-black shadow-sm'
-                      : 'bg-slate-800 text-amber-400 border-amber-500/40 hover:bg-slate-700'
-                  }`}
-                >
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                  <span>{adminViewAll ? `Admin View: All Orders (${allOrders.length})` : 'Admin View: My Orders'}</span>
-                </button>
-              )}
-
               {currentUser ? (
                 <div className="bg-slate-800/90 border border-slate-700 px-3.5 py-2 rounded-2xl flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center font-bold text-xs">
