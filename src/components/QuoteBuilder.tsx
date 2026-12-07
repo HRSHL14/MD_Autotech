@@ -213,6 +213,7 @@ export default function QuoteBuilder({
 
     try {
       const newOrder = await createAdminOrder({
+        user_id: currentUser?.id,
         customerName: effectiveCustomerName,
         companyName: effectiveCompanyName,
         phone: effectivePhone,

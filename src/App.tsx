@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { createPortal } from 'react-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -19,11 +19,21 @@ import ManufacturingCapabilities from './components/ManufacturingCapabilities';
 import AboutUs from './components/AboutUs';
 import QuoteBuilder from './components/QuoteBuilder';
 import AuthPage from './components/AuthPage';
-import AdminPortal from './components/AdminPortal';
-import UserOrdersPage from './components/UserOrdersPage';
 import { PRODUCTS } from './data';
 import { Product, CartItem } from './types';
 import { X } from 'lucide-react';
+
+const AdminPortal = lazy(() => import('./components/AdminPortal'));
+const UserOrdersPage = lazy(() => import('./components/UserOrdersPage'));
+
+const PageLoader = () => (
+  <div className="min-h-[60vh] flex items-center justify-center">
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-10 h-10 border-4 border-red-600 border-t-transparent rounded-full animate-spin" />
+      <p className="text-slate-500 font-mono text-xs">Loading portal module...</p>
+    </div>
+  </div>
+);
 
 const CART_STORAGE_KEY = 'md_autotech_cart_v1';
 
@@ -172,7 +182,11 @@ export default function App() {
   };
 
   if (activeTab === 'admin') {
-    return <AdminPortal onBackToStore={() => handleTabChange('home')} />;
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <AdminPortal onBackToStore={() => handleTabChange('home')} />
+      </Suspense>
+    );
   }
 
   return (
@@ -245,12 +259,14 @@ export default function App() {
 
         {/* TAB 5: ORDERS & CONSIGNMENT TRACKING (Replaced Manufacturing) */}
         {(activeTab === 'orders' || activeTab === 'manufacturing') && (
-          <UserOrdersPage
-            onOpenQuoteModal={(prodName) => handleOpenQuoteModal(prodName)}
-            onNavigateProducts={() => handleTabChange('products')}
-            onNavigateAuth={() => handleTabChange('auth')}
-            onAddToCart={handleAddToCart}
-          />
+          <Suspense fallback={<PageLoader />}>
+            <UserOrdersPage
+              onOpenQuoteModal={(prodName) => handleOpenQuoteModal(prodName)}
+              onNavigateProducts={() => handleTabChange('products')}
+              onNavigateAuth={() => handleTabChange('auth')}
+              onAddToCart={handleAddToCart}
+            />
+          </Suspense>
         )}
 
         {/* TAB 6: ABOUT US */}

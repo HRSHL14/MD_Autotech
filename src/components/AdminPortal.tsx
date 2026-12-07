@@ -39,7 +39,9 @@ import {
   PieChart,
   Layers,
   Activity,
-  Sparkles
+  Sparkles,
+  Users,
+  Bell
 } from 'lucide-react';
 import { AdminOrder, InventoryItem, OrderStatus } from '../types';
 import {
@@ -49,9 +51,10 @@ import {
   updateInventoryStock,
   addNewInventorySKU,
   createAdminOrder,
+  deductInventoryForOrder,
   isSupabaseOrdersTableAvailable,
 } from '../lib/adminService';
-import { isSupabaseConfigured } from '../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 interface AdminPortalProps {
   onBackToStore?: () => void;
@@ -67,7 +70,10 @@ export default function AdminPortal({ onBackToStore }: AdminPortalProps) {
   const [isCloudSyncActive, setIsCloudSyncActive] = useState<boolean>(false);
 
   // Main Active Tab inside Admin Portal
-  const [currentTab, setCurrentTab] = useState<'dashboard' | 'orders' | 'inventory' | 'history' | 'stats'>('dashboard');
+  const [currentTab, setCurrentTab] = useState<'dashboard' | 'orders' | 'inventory' | 'history' | 'stats' | 'dealers'>('dashboard');
+  const [dealerSearch, setDealerSearch] = useState('');
+  const [realtimeAlert, setRealtimeAlert] = useState<{ orderNumber: string; company: string; units: number } | null>(null);
+  const [stockDispatchToast, setStockDispatchToast] = useState<string | null>(null);
 
   // Stats Parameters Filter
   const [statsTimeRange, setStatsTimeRange] = useState<'all' | '30d' | '7d'>('all');
@@ -161,7 +167,37 @@ export default function AdminPortal({ onBackToStore }: AdminPortalProps) {
       };
       window.addEventListener('storage', handleStorageChange);
 
-      // 3. Auto-polling interval every 2.5s for seamless real-time responsiveness
+      // 3. Supabase Realtime Channel for instant live order alerts
+      let realtimeChannel: ReturnType<typeof supabase.channel> | null = null;
+      if (isSupabaseConfigured) {
+        realtimeChannel = supabase
+          .channel('admin-orders-realtime')
+          .on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'orders' },
+            (payload) => {
+              const newOrd = payload.new as AdminOrder;
+              if (newOrd?.orderNumber) {
+                setRealtimeAlert({
+                  orderNumber: newOrd.orderNumber,
+                  company: newOrd.companyName || newOrd.customerName || 'B2B Partner',
+                  units: newOrd.totalUnits || 0,
+                });
+              }
+              handleOrdersUpdate();
+            }
+          )
+          .on(
+            'postgres_changes',
+            { event: 'UPDATE', schema: 'public', table: 'orders' },
+            () => {
+              handleOrdersUpdate();
+            }
+          )
+          .subscribe();
+      }
+
+      // 4. Auto-polling fallback every 5s for local-only / cross-tab responsiveness
       const pollTimer = setInterval(() => {
         fetchAdminOrders().then((ords) => {
           setOrders((prev) => {
@@ -172,13 +208,16 @@ export default function AdminPortal({ onBackToStore }: AdminPortalProps) {
           });
         });
         isSupabaseOrdersTableAvailable().then(setIsCloudSyncActive);
-      }, 2500);
+      }, 5000);
 
       return () => {
         window.removeEventListener('md_orders_updated', handleOrdersUpdate);
         window.removeEventListener('md_inventory_updated', handleInvUpdate);
         window.removeEventListener('storage', handleStorageChange);
         clearInterval(pollTimer);
+        if (realtimeChannel) {
+          supabase.removeChannel(realtimeChannel);
+        }
       };
     }
   }, [isAuthenticated]);
@@ -416,17 +455,98 @@ export default function AdminPortal({ onBackToStore }: AdminPortalProps) {
 
   const handleConfirmDispatch = async () => {
     if (!orderToDispatch) return;
+    const wasAlreadyDispatched = orderToDispatch.status === 'dispatched' || orderToDispatch.status === 'delivered';
+
     await updateOrderStatus(orderToDispatch.id, 'dispatched', {
       trackingNumber,
       transporterName,
       notes: dispatchNotes || 'Consignment handed over to carrier.',
     });
+
+    if (!wasAlreadyDispatched) {
+      const { deductedCount, lowStockWarnings } = await deductInventoryForOrder(orderToDispatch);
+      if (deductedCount > 0) {
+        const updatedInv = await fetchInventory();
+        setInventory(updatedInv);
+        setStockDispatchToast(
+          lowStockWarnings.length > 0
+            ? `Dispatched ${orderToDispatch.orderNumber}: Deducted ${deductedCount} SKU(s). Low stock alert: ${lowStockWarnings.join(', ')}`
+            : `Dispatched ${orderToDispatch.orderNumber}: Auto-deducted ${deductedCount} SKU(s) from warehouse inventory.`
+        );
+        setTimeout(() => setStockDispatchToast(null), 8000);
+      }
+    }
+
     setDispatchModalOpen(false);
     setOrderToDispatch(null);
     setDispatchNotes('');
     const updated = await fetchAdminOrders();
     setOrders(updated);
   };
+
+  // Dealer Directory Aggregation
+  const dealersDirectory = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        key: string;
+        companyName: string;
+        customerName: string;
+        businessType: string;
+        email: string;
+        phone: string;
+        city: string;
+        totalOrders: number;
+        pendingOrders: number;
+        totalUnits: number;
+        lifetimeValue: number;
+        lastOrderDate: string;
+      }
+    >();
+
+    orders.forEach((ord) => {
+      if (ord.status === 'cancelled') return;
+      const key = (ord.email || ord.companyName || ord.phone || ord.customerName).toLowerCase().trim();
+      const existing = map.get(key);
+      if (!existing) {
+        map.set(key, {
+          key,
+          companyName: ord.companyName || ord.customerName,
+          customerName: ord.customerName,
+          businessType: ord.businessType || 'Partner',
+          email: ord.email || '—',
+          phone: ord.phone || '—',
+          city: ord.city || 'Central Warehouse',
+          totalOrders: 1,
+          pendingOrders: ord.status === 'pending' ? 1 : 0,
+          totalUnits: ord.totalUnits || 0,
+          lifetimeValue: ord.estimatedValue || 0,
+          lastOrderDate: ord.createdAt,
+        });
+      } else {
+        existing.totalOrders += 1;
+        if (ord.status === 'pending') existing.pendingOrders += 1;
+        existing.totalUnits += ord.totalUnits || 0;
+        existing.lifetimeValue += ord.estimatedValue || 0;
+        if (new Date(ord.createdAt) > new Date(existing.lastOrderDate)) {
+          existing.lastOrderDate = ord.createdAt;
+        }
+      }
+    });
+
+    const q = dealerSearch.toLowerCase().trim();
+    return Array.from(map.values())
+      .filter(
+        (d) =>
+          !q ||
+          d.companyName.toLowerCase().includes(q) ||
+          d.customerName.toLowerCase().includes(q) ||
+          d.city.toLowerCase().includes(q) ||
+          d.email.toLowerCase().includes(q) ||
+          d.phone.includes(q)
+      )
+      .sort((a, b) => b.lifetimeValue - a.lifetimeValue);
+  }, [orders, dealerSearch]);
 
   // Quick Stock Adjustments
   const handleQuickStockChange = async (itemId: string, delta: number) => {
@@ -705,6 +825,18 @@ export default function AdminPortal({ onBackToStore }: AdminPortalProps) {
               <BarChart3 className="w-3.5 h-3.5" />
               <span>Analytics &amp; Stats</span>
             </button>
+
+            <button
+              onClick={() => setCurrentTab('dealers')}
+              className={`cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                currentTab === 'dealers'
+                  ? 'bg-red-600 text-white shadow-sm font-black'
+                  : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Dealers ({dealersDirectory.length})</span>
+            </button>
           </nav>
 
           {/* Right Action */}
@@ -732,6 +864,57 @@ export default function AdminPortal({ onBackToStore }: AdminPortalProps) {
 
       {/* Main Container */}
       <main className="max-w-[1520px] mx-auto px-4 sm:px-8 py-6 space-y-6">
+
+        {/* Live Realtime Order Alert Banner */}
+        {realtimeAlert && (
+          <div className="bg-emerald-950 text-white border border-emerald-700 rounded-2xl px-4 py-3 flex items-center justify-between gap-4 shadow-lg animate-in fade-in">
+            <div className="flex items-center gap-3 text-xs">
+              <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center shrink-0 animate-pulse">
+                <Bell className="w-4 h-4 text-white" />
+              </div>
+              <div>
+                <span className="font-mono font-bold text-emerald-300 uppercase text-[10px]">
+                  Live Incoming Order Alert
+                </span>
+                <p className="font-bold text-sm">
+                  New wholesale quote <span className="font-mono text-emerald-300">{realtimeAlert.orderNumber}</span> from{' '}
+                  {realtimeAlert.company} ({realtimeAlert.units} units)
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => {
+                  setCurrentTab('orders');
+                  setOrderStatusFilter('pending');
+                  setRealtimeAlert(null);
+                }}
+                className="cursor-pointer px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl"
+              >
+                Review Order
+              </button>
+              <button
+                onClick={() => setRealtimeAlert(null)}
+                className="cursor-pointer p-1 text-emerald-300 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Auto Stock Deduction Toast */}
+        {stockDispatchToast && (
+          <div className="bg-blue-950 text-white border border-blue-700 rounded-2xl px-4 py-3 flex items-center justify-between gap-4 shadow-md animate-in fade-in">
+            <div className="flex items-center gap-2.5 text-xs">
+              <Boxes className="w-4 h-4 text-blue-400 shrink-0" />
+              <span className="font-semibold">{stockDispatchToast}</span>
+            </div>
+            <button onClick={() => setStockDispatchToast(null)} className="cursor-pointer text-blue-300 hover:text-white">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {/* ---------------- 1. DASHBOARD OVERVIEW ---------------- */}
         {currentTab === 'dashboard' && (
@@ -1926,6 +2109,95 @@ export default function AdminPortal({ onBackToStore }: AdminPortalProps) {
 
             </div>
 
+          </div>
+        )}
+
+        {/* ---------------- 6. DEALER DIRECTORY TAB ---------------- */}
+        {currentTab === 'dealers' && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                  <Users className="w-5 h-5 text-red-600" />
+                  <span>B2B Partner &amp; Dealer Directory</span>
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Showing {dealersDirectory.length} active wholesale accounts ranked by lifetime consignment value
+                </p>
+              </div>
+              <div className="relative w-full sm:w-80">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={dealerSearch}
+                  onChange={(e) => setDealerSearch(e.target.value)}
+                  placeholder="Search dealer, company, city, phone..."
+                  className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-red-600"
+                />
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-slate-700">
+                  <thead className="bg-slate-50 text-[11px] font-mono uppercase text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th className="py-3 px-4">Partner / Business</th>
+                      <th className="py-3 px-4">Category</th>
+                      <th className="py-3 px-4">City &amp; Contact</th>
+                      <th className="py-3 px-4">Orders</th>
+                      <th className="py-3 px-4">Total Units</th>
+                      <th className="py-3 px-4">Lifetime Revenue</th>
+                      <th className="py-3 px-4 text-right">Last Order</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {dealersDirectory.map((dealer) => (
+                      <tr key={dealer.key} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-3.5 px-4">
+                          <div className="font-bold text-slate-900">{dealer.companyName}</div>
+                          <div className="text-[11px] text-slate-500">{dealer.customerName}</div>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span className="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-700">
+                            {dealer.businessType}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <div className="font-medium text-slate-800">{dealer.city}</div>
+                          <div className="text-[11px] text-slate-500 font-mono">{dealer.phone}</div>
+                          <div className="text-[10px] text-slate-400 truncate max-w-[180px]">{dealer.email}</div>
+                        </td>
+                        <td className="py-3.5 px-4 font-mono">
+                          <span className="font-bold text-slate-900">{dealer.totalOrders}</span>
+                          {dealer.pendingOrders > 0 && (
+                            <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                              {dealer.pendingOrders} pending
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 font-mono font-bold text-slate-900">
+                          {dealer.totalUnits.toLocaleString('en-IN')} units
+                        </td>
+                        <td className="py-3.5 px-4 font-mono font-black text-emerald-700">
+                          ₹{dealer.lifetimeValue.toLocaleString('en-IN')}
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-mono text-[11px] text-slate-500">
+                          {new Date(dealer.lastOrderDate).toLocaleDateString('en-IN')}
+                        </td>
+                      </tr>
+                    ))}
+                    {dealersDirectory.length === 0 && (
+                      <tr>
+                        <td colSpan={7} className="py-10 text-center text-slate-400 text-xs">
+                          No matching B2B partners found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         )}
 

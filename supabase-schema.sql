@@ -6,6 +6,7 @@
 -- 1. ORDERS & QUOTES TABLE
 CREATE TABLE IF NOT EXISTS public.orders (
     id TEXT PRIMARY KEY,
+    user_id TEXT,
     "orderNumber" TEXT NOT NULL,
     "customerName" TEXT NOT NULL,
     "companyName" TEXT,
@@ -24,6 +25,10 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "transporterName" TEXT,
     notes TEXT
 );
+
+-- Ensure user_id exists if table was already created earlier
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS user_id TEXT;
+CREATE INDEX IF NOT EXISTS idx_orders_user_id ON public.orders (user_id);
 
 -- 2. INVENTORY & WAREHOUSE TABLE
 CREATE TABLE IF NOT EXISTS public.inventory (
@@ -55,3 +60,11 @@ CREATE POLICY "Allow public read-write for inventory" ON public.inventory FOR AL
 -- 5. GRANT TABLE ACCESS PRIVILEGES TO SUPABASE ROLES
 GRANT ALL ON TABLE public.orders TO anon, authenticated, service_role;
 GRANT ALL ON TABLE public.inventory TO anon, authenticated, service_role;
+
+-- 6. ENABLE SUPABASE REALTIME FOR LIVE ADMIN ORDER ALERTS
+DO $$
+BEGIN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.orders;
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END $$;

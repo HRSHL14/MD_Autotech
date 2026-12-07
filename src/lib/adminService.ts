@@ -266,7 +266,16 @@ export async function createAdminOrder(orderData: Omit<AdminOrder, 'id' | 'order
     try {
       const { error } = await supabase.from('orders').insert([newOrder]);
       if (error) {
-        console.warn('Could not insert order into Supabase, saving locally:', error.message);
+        // Fallback if user_id column hasn't been migrated in Supabase yet
+        if (error.message?.includes('user_id') && newOrder.user_id) {
+          const { user_id: _omitted, ...legacyOrder } = newOrder;
+          const retry = await supabase.from('orders').insert([legacyOrder]);
+          if (retry.error) {
+            console.warn('Could not insert order into Supabase, saving locally:', retry.error.message);
+          }
+        } else {
+          console.warn('Could not insert order into Supabase, saving locally:', error.message);
+        }
       }
     } catch (e) {
       console.warn('Supabase insert exception:', e);
@@ -325,6 +334,83 @@ export async function updateOrderStatus(
   } catch (e) {
     console.error('Failed to update order locally:', e);
   }
+}
+
+export async function updateOrderDetails(
+  orderId: string,
+  updates: Partial<Pick<AdminOrder, 'items' | 'totalUnits' | 'estimatedValue' | 'city' | 'message' | 'status' | 'notes'>>
+): Promise<void> {
+  if (isSupabaseConfigured) {
+    try {
+      await supabase.from('orders').update(updates).eq('id', orderId);
+    } catch (e) {
+      console.warn('Supabase order detail update failed, saving locally');
+    }
+  }
+
+  try {
+    const orders = await fetchAdminOrders();
+    const updated = orders.map((ord) => (ord.id === orderId ? { ...ord, ...updates } : ord));
+    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event('md_orders_updated'));
+  } catch (e) {
+    console.error('Failed to update order details locally:', e);
+  }
+}
+
+export async function deductInventoryForOrder(
+  order: AdminOrder
+): Promise<{ deductedCount: number; lowStockWarnings: string[] }> {
+  const inventory = await fetchInventory();
+  const lowStockWarnings: string[] = [];
+  let deductedCount = 0;
+
+  const updatedInventory = inventory.map((invItem) => {
+    const matchingOrderItem = order.items.find(
+      (oi) =>
+        oi.productId === invItem.productId ||
+        oi.partNo.toLowerCase() === invItem.partNo.toLowerCase()
+    );
+    if (!matchingOrderItem) return invItem;
+
+    deductedCount += 1;
+    const newStock = Math.max(0, invItem.currentStock - matchingOrderItem.quantity);
+    if (newStock <= invItem.minThreshold) {
+      lowStockWarnings.push(`${invItem.partNo} (${newStock} left, threshold ${invItem.minThreshold})`);
+    }
+    return {
+      ...invItem,
+      currentStock: newStock,
+      lastUpdated: new Date().toISOString(),
+    };
+  });
+
+  if (deductedCount > 0) {
+    localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(updatedInventory));
+    window.dispatchEvent(new Event('md_inventory_updated'));
+
+    if (isSupabaseConfigured) {
+      try {
+        for (const item of updatedInventory) {
+          const wasOrdered = order.items.some(
+            (oi) =>
+              oi.productId === item.productId ||
+              oi.partNo.toLowerCase() === item.partNo.toLowerCase()
+          );
+          if (wasOrdered) {
+            await supabase
+              .from('inventory')
+              .update({ currentStock: item.currentStock, lastUpdated: item.lastUpdated })
+              .eq('id', item.id);
+          }
+        }
+      } catch (e) {
+        console.warn('Supabase auto-deduct inventory sync warning:', e);
+      }
+    }
+  }
+
+  return { deductedCount, lowStockWarnings };
 }
 
 // ---------------- INVENTORY OPERATIONS ----------------

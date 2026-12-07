@@ -27,9 +27,11 @@ import {
   Sparkles,
   ExternalLink,
   X,
+  Edit3,
+  XCircle,
 } from 'lucide-react';
-import { AdminOrder, OrderStatus } from '../types';
-import { fetchAdminOrders } from '../lib/adminService';
+import { AdminOrder, AdminOrderItem, OrderStatus } from '../types';
+import { fetchAdminOrders, updateOrderDetails } from '../lib/adminService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 interface UserOrdersPageProps {
@@ -60,6 +62,13 @@ export default function UserOrdersPage({
 
   // Currently focused order for tracking modal popup (null by default; opens ONLY on clicking Track)
   const [trackingModalOrder, setTrackingModalOrder] = useState<AdminOrder | null>(null);
+
+  // Edit pending order modal state
+  const [editingOrder, setEditingOrder] = useState<AdminOrder | null>(null);
+  const [editItems, setEditItems] = useState<AdminOrderItem[]>([]);
+  const [editCity, setEditCity] = useState('');
+  const [editMessage, setEditMessage] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
 
   // Copy feedback
   const [copiedDocket, setCopiedDocket] = useState<string | null>(null);
@@ -134,6 +143,9 @@ export default function UserOrdersPage({
       } catch (e) {}
 
       return allOrders.filter((ord) => {
+        // Primary: user_id column match (works across any browser/device)
+        if (ord.user_id && ord.user_id === currentUser.id) return true;
+
         // Matched by order ID stored for this user session
         if (storedIds.has(ord.id) || storedIds.has(ord.orderNumber)) return true;
 
@@ -235,95 +247,223 @@ export default function UserOrdersPage({
     setTimeout(() => setCopiedDocket(null), 2000);
   };
 
+  const handleOpenEdit = (order: AdminOrder) => {
+    setEditingOrder(order);
+    setEditItems(order.items.map((it) => ({ ...it })));
+    setEditCity(order.city || '');
+    setEditMessage(order.message || '');
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingOrder) return;
+    setEditSaving(true);
+    try {
+      const sanitizedItems = editItems.filter((it) => it.quantity > 0);
+      if (sanitizedItems.length === 0) return;
+
+      const newTotalUnits = sanitizedItems.reduce((sum, it) => sum + it.quantity, 0);
+      const newEstimatedValue = sanitizedItems.reduce(
+        (sum, it) => sum + it.quantity * (it.unitPrice || 420),
+        0
+      );
+
+      await updateOrderDetails(editingOrder.id, {
+        items: sanitizedItems,
+        totalUnits: newTotalUnits,
+        estimatedValue: newEstimatedValue,
+        city: editCity.trim() || 'Central Warehouse Direct',
+        message: editMessage.trim(),
+      });
+      await loadOrders();
+      setEditingOrder(null);
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+  const handleCancelOrder = async (order: AdminOrder) => {
+    if (order.status !== 'pending') return;
+    const confirmed = window.confirm(
+      `Cancel pending order ${order.orderNumber} (${order.totalUnits} units)? This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    await updateOrderDetails(order.id, {
+      status: 'cancelled',
+      notes: 'Cancelled by partner prior to factory dispatch',
+    });
+    if (trackingModalOrder?.id === order.id) {
+      setTrackingModalOrder(null);
+    }
+    await loadOrders();
+  };
+
   const handlePrintSlip = (order: AdminOrder) => {
     const printWin = window.open('', '_blank');
     if (!printWin) return;
+
+    const taxableSubtotal = order.items.reduce(
+      (sum, it) => sum + it.quantity * (it.unitPrice || 420),
+      0
+    );
+    const destLower = (order.city || '').toLowerCase();
+    const isIntraState =
+      !destLower ||
+      destLower.includes('maharashtra') ||
+      destLower.includes('nashik') ||
+      destLower.includes('pune') ||
+      destLower.includes('mumbai') ||
+      destLower.includes('kolhapur') ||
+      destLower.includes('nagpur') ||
+      destLower.includes('thane') ||
+      destLower.includes('aurangabad');
+
+    const cgst = isIntraState ? Math.round(taxableSubtotal * 0.09) : 0;
+    const sgst = isIntraState ? Math.round(taxableSubtotal * 0.09) : 0;
+    const igst = !isIntraState ? Math.round(taxableSubtotal * 0.18) : 0;
+    const grandTotal = taxableSubtotal + cgst + sgst + igst;
+    const invoiceNo = `PI-${order.orderNumber.replace('MD-ORD-', '')}`;
 
     printWin.document.write(`
       <!DOCTYPE html>
       <html>
         <head>
-          <title>MD AutoTech Consignment Slip - ${order.orderNumber}</title>
+          <title>GST Proforma Invoice - ${invoiceNo} (${order.orderNumber})</title>
           <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #1e293b; }
-            .header { border-bottom: 2px solid #dc2626; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-start; }
-            .brand { font-size: 24px; font-weight: 900; color: #0f172a; }
-            .badge { background: #fef2f2; color: #dc2626; font-size: 11px; font-family: monospace; font-weight: 700; padding: 4px 8px; border-radius: 4px; border: 1px solid #fecaca; }
-            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
-            .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; font-size: 13px; }
-            .box h4 { margin: 0 0 8px; font-size: 11px; font-family: monospace; color: #64748b; }
-            table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-            th { background: #0f172a; color: white; text-align: left; padding: 8px 12px; font-size: 11px; font-family: monospace; }
-            td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
-            .total-row { font-weight: 800; background: #f1f5f9; }
-            .footer { margin-top: 40px; border-top: 1px dashed #cbd5e1; padding-top: 16px; font-size: 11px; color: #64748b; text-align: center; }
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 36px; color: #0f172a; line-height: 1.45; }
+            .top-bar { border-bottom: 3px solid #dc2626; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start; }
+            .brand { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; color: #0f172a; }
+            .doc-title { font-size: 16px; font-weight: 900; color: #dc2626; text-transform: uppercase; letter-spacing: 0.5px; }
+            .badge { background: #fef2f2; color: #dc2626; font-size: 11px; font-family: monospace; font-weight: 700; padding: 3px 8px; border-radius: 4px; border: 1px solid #fecaca; display: inline-block; margin-top: 4px; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+            .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; font-size: 12px; }
+            .box h4 { margin: 0 0 6px; font-size: 10px; font-family: monospace; text-transform: uppercase; color: #64748b; letter-spacing: 0.6px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+            th { background: #0f172a; color: white; text-align: left; padding: 8px 10px; font-size: 10px; text-transform: uppercase; font-family: monospace; }
+            td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; }
+            .num { text-align: right; font-family: monospace; }
+            .summary { width: 320px; margin-left: auto; margin-top: 16px; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
+            .summary-row { display: flex; justify-content: space-between; padding: 7px 12px; font-size: 12px; border-bottom: 1px solid #f1f5f9; }
+            .summary-grand { background: #0f172a; color: white; font-weight: 900; font-size: 14px; border-bottom: none; }
+            .terms { margin-top: 22px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 11px; color: #475569; }
+            .footer { margin-top: 28px; border-top: 1px dashed #cbd5e1; padding-top: 12px; font-size: 11px; color: #64748b; text-align: center; }
           </style>
         </head>
         <body>
-          <div class="header">
+          <div class="top-bar">
             <div>
-              <div class="brand">MD AutoTech</div>
-              <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Automotive OEM Suspension Systems & Industrial Logistics</div>
+              <div class="brand">MD AUTOTECH</div>
+              <div style="font-size: 11px; color: #475569; margin-top: 2px;">Two-Wheeler OEM Suspension &amp; Hydraulic Damper Systems</div>
+              <div style="font-size: 11px; color: #334155; margin-top: 4px;">
+                Roongta Central Park, Dwarka, Nashik - 422001, Maharashtra, India<br/>
+                <strong>Supplier GSTIN:</strong> 27AABCM7421R1Z2 &nbsp;|&nbsp; <strong>State Code:</strong> 27 (Maharashtra)
+              </div>
             </div>
             <div style="text-align: right;">
-              <span class="badge">${order.orderNumber}</span>
-              <div style="font-size: 12px; margin-top: 6px; color: #475569;">Date: ${new Date(order.createdAt).toLocaleDateString()}</div>
-              <div style="font-size: 12px; font-weight: bold; margin-top: 2px; color: ${order.status === 'delivered' ? '#059669' : order.status === 'dispatched' ? '#2563eb' : '#d97706'}">Status: ${order.status ? order.status.charAt(0).toUpperCase() + order.status.slice(1) : ''}</div>
+              <div class="doc-title">GST Proforma Invoice</div>
+              <span class="badge">${invoiceNo} &nbsp;•&nbsp; Ref: ${order.orderNumber}</span>
+              <div style="font-size: 11px; margin-top: 6px; color: #475569;">Invoice Date: ${new Date(order.createdAt).toLocaleDateString('en-IN')}</div>
+              <div style="font-size: 11px; font-weight: 700; margin-top: 2px; color: ${order.status === 'delivered' ? '#059669' : order.status === 'dispatched' ? '#2563eb' : order.status === 'cancelled' ? '#dc2626' : '#d97706'}">
+                Order Status: ${order.status.toUpperCase()}
+              </div>
             </div>
           </div>
 
           <div class="grid">
             <div class="box">
-              <h4>Consignee / Delivery Destination</h4>
+              <h4>Bill To / Consignee (B2B Partner)</h4>
               <strong>${order.companyName || order.customerName}</strong><br/>
-              Contact: ${order.customerName} (${order.phone})<br/>
-              Address / City: ${order.city}<br/>
-              Email: ${order.email || 'N/A'}
+              Attn: ${order.customerName} (${order.businessType || 'Authorized Dealer'})<br/>
+              Phone: ${order.phone} &nbsp;|&nbsp; Email: ${order.email || 'N/A'}<br/>
+              Destination: ${order.city || 'Central Warehouse Direct'}<br/>
+              Dealer GSTIN: <span style="font-family: monospace;">B2B Registered / On File</span>
             </div>
             <div class="box">
-              <h4>Logistics & Dispatch Information</h4>
+              <h4>Dispatch &amp; Transport Details</h4>
               Transporter: <strong>${order.transporterName || 'Pending Carrier Assignment'}</strong><br/>
-              Docket / Waybill No: <strong>${order.trackingNumber || 'Awaiting Dispatch'}</strong><br/>
-              Dispatch Date: ${order.dispatchedAt ? new Date(order.dispatchedAt).toLocaleString() : 'Pending confirmation'}<br/>
-              Notes: ${order.notes || 'Standard wholesale transport'}
+              Docket / LR No: <strong style="font-family: monospace;">${order.trackingNumber || 'Awaiting Dispatch'}</strong><br/>
+              Dispatched At: ${order.dispatchedAt ? new Date(order.dispatchedAt).toLocaleString('en-IN') : 'Pending Dispatch'}<br/>
+              Place of Supply: <strong>${order.city || 'Maharashtra (27)'}</strong>
             </div>
           </div>
 
           <table>
             <thead>
               <tr>
+                <th>#</th>
                 <th>Part No</th>
-                <th>Product Description</th>
-                <th>Quantity</th>
-                <th>Est. Rate (₹)</th>
-                <th>Subtotal (₹)</th>
+                <th>Item Description</th>
+                <th>HSN Code</th>
+                <th class="num">Qty</th>
+                <th class="num">Rate (₹)</th>
+                <th class="num">Taxable Value (₹)</th>
               </tr>
             </thead>
             <tbody>
               ${order.items
                 .map(
-                  (it) => `
+                  (it, idx) => `
                 <tr>
+                  <td>${idx + 1}</td>
                   <td><code>${it.partNo}</code></td>
                   <td><strong>${it.name}</strong></td>
-                  <td>${it.quantity} units</td>
-                  <td>₹${it.unitPrice || 420}</td>
-                  <td>₹${(it.quantity * (it.unitPrice || 420)).toLocaleString('en-IN')}</td>
+                  <td style="font-family: monospace;">87141090</td>
+                  <td class="num">${it.quantity}</td>
+                  <td class="num">₹${(it.unitPrice || 420).toLocaleString('en-IN')}</td>
+                  <td class="num"><strong>₹${(it.quantity * (it.unitPrice || 420)).toLocaleString('en-IN')}</strong></td>
                 </tr>
               `
                 )
                 .join('')}
-              <tr class="total-row">
-                <td colspan="2">Total Consignment Volume</td>
-                <td><strong>${order.totalUnits} units</strong></td>
-                <td>-</td>
-                <td><strong>₹${(order.estimatedValue || 0).toLocaleString('en-IN')}</strong></td>
-              </tr>
             </tbody>
           </table>
 
+          <div class="summary">
+            <div class="summary-row">
+              <span>Total Units (${order.items.length} SKUs)</span>
+              <strong style="font-family: monospace;">${order.totalUnits} Units</strong>
+            </div>
+            <div class="summary-row">
+              <span>Taxable Subtotal</span>
+              <span style="font-family: monospace;">₹${taxableSubtotal.toLocaleString('en-IN')}</span>
+            </div>
+            ${
+              isIntraState
+                ? `
+              <div class="summary-row">
+                <span>CGST @ 9%</span>
+                <span style="font-family: monospace;">₹${cgst.toLocaleString('en-IN')}</span>
+              </div>
+              <div class="summary-row">
+                <span>SGST @ 9%</span>
+                <span style="font-family: monospace;">₹${sgst.toLocaleString('en-IN')}</span>
+              </div>
+            `
+                : `
+              <div class="summary-row">
+                <span>IGST @ 18%</span>
+                <span style="font-family: monospace;">₹${igst.toLocaleString('en-IN')}</span>
+              </div>
+            `
+            }
+            <div class="summary-row summary-grand">
+              <span>Grand Total (Incl. GST)</span>
+              <span style="font-family: monospace;">₹${grandTotal.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+
+          <div class="terms">
+            <strong>Payment &amp; Dispatch Terms:</strong>
+            <ul style="margin: 6px 0 0 18px; padding: 0;">
+              <li>50% advance against Proforma Invoice; balance 50% prior to LR / Docket release.</li>
+              <li>HSN 87141090 (Parts &amp; accessories of motorcycles/mopeds — Shock Absorbers &amp; Dampers) taxed @ 18% GST.</li>
+              <li>Goods are dispatched via surface freight at consignee risk unless transit insurance is requested.</li>
+            </ul>
+          </div>
+
           <div class="footer">
-            MD AutoTech Suspension • Roongta Central Park, Dwarka, Nashik - 422001, Maharashtra, India • +91 70307 27770
+            MD AutoTech Suspension • Computer-generated GST Proforma Invoice • Support: +91 70307 27770 • contact@mdautotech.com
           </div>
           <script>window.print();</script>
         </body>
@@ -347,6 +487,13 @@ export default function UserOrdersPage({
           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full font-mono text-[11px] font-bold">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
             <span>Delivered</span>
+          </span>
+        );
+      case 'cancelled':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-red-700 border border-red-200 rounded-full font-mono text-[11px] font-bold">
+            <XCircle className="w-3.5 h-3.5 text-red-600" />
+            <span>Cancelled</span>
           </span>
         );
       case 'pending':
@@ -682,10 +829,28 @@ export default function UserOrdersPage({
                               <Truck className="w-3.5 h-3.5 text-blue-400" />
                               <span>Track</span>
                             </button>
+                            {ord.status === 'pending' && (
+                              <>
+                                <button
+                                  onClick={() => handleOpenEdit(ord)}
+                                  className="p-1.5 text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg cursor-pointer transition-colors"
+                                  title="Modify Pending Order"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => handleCancelOrder(ord)}
+                                  className="p-1.5 text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg cursor-pointer transition-colors"
+                                  title="Cancel Pending Order"
+                                >
+                                  <XCircle className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            )}
                             <button
                               onClick={() => handlePrintSlip(ord)}
                               className="p-1.5 text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer transition-colors"
-                              title="Print Slip"
+                              title="GST Proforma Invoice"
                             >
                               <Printer className="w-3.5 h-3.5" />
                             </button>
@@ -986,6 +1151,122 @@ export default function UserOrdersPage({
                 Close
               </button>
             </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Edit Pending Order Modal */}
+      {editingOrder && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[130] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200"
+          onClick={() => setEditingOrder(null)}
+        >
+          <div
+            className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xl relative w-full max-w-lg max-h-[90vh] overflow-y-auto my-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div>
+                <span className="font-mono text-xs font-black text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
+                  {editingOrder.orderNumber}
+                </span>
+                <h3 className="text-base font-black text-slate-900 mt-1">Modify Pending Order</h3>
+              </div>
+              <button
+                onClick={() => setEditingOrder(null)}
+                className="cursor-pointer p-1 text-slate-400 hover:text-slate-800 rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="mt-4 space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                  Delivery City / Warehouse Address
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editCity}
+                  onChange={(e) => setEditCity(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-red-600"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1.5">
+                  SKU Quantities
+                </label>
+                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                  {editItems.map((item, idx) => (
+                    <div
+                      key={item.productId || idx}
+                      className="flex items-center justify-between gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <span className="font-mono text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded border border-red-200">
+                          {item.partNo}
+                        </span>
+                        <p className="text-xs font-bold text-slate-900 truncate mt-0.5">{item.name}</p>
+                      </div>
+                      <input
+                        type="number"
+                        min={1}
+                        step={10}
+                        value={item.quantity}
+                        onChange={(e) => {
+                          const qty = Math.max(1, parseInt(e.target.value, 10) || 1);
+                          setEditItems((prev) =>
+                            prev.map((p, i) => (i === idx ? { ...p, quantity: qty } : p))
+                          );
+                        }}
+                        className="w-24 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold text-right"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                  Order Remarks / Instructions
+                </label>
+                <textarea
+                  rows={2}
+                  value={editMessage}
+                  onChange={(e) => setEditMessage(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-red-600"
+                />
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="font-mono font-bold text-slate-600">
+                  Updated Total: {editItems.reduce((s, i) => s + i.quantity, 0)} units (₹
+                  {editItems
+                    .reduce((s, i) => s + i.quantity * (i.unitPrice || 420), 0)
+                    .toLocaleString('en-IN')}
+                  )
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingOrder(null)}
+                    className="cursor-pointer px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={editSaving}
+                    className="cursor-pointer px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl disabled:opacity-60"
+                  >
+                    {editSaving ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>,
         document.body

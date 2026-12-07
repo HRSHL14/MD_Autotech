@@ -51,6 +51,7 @@ export interface AdminOrderItem {
 
 export interface AdminOrder {
   id: string;
+  user_id?: string;
   orderNumber: string;
   customerName: string;
   companyName: string;
