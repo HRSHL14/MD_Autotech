@@ -19,10 +19,10 @@ export default function QualityAssurance() {
         {/* 1. Header with Upward Scroll Reveal */}
         <ScrollReveal direction="up" delay={0}>
           <div className="border-b border-slate-200 pb-6 max-w-3xl">
-            <span className="text-xs font-mono font-bold text-red-600 uppercase tracking-widest block mb-2">
-              ✦ COMPLIANCE &amp; VERIFICATION STANDARDS
+            <span className="text-xs font-mono font-bold text-red-600 tracking-widest block mb-2">
+              ✦ Compliance &amp; Verification Standards
             </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 uppercase font-heading tracking-tight">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 font-heading tracking-tight">
               Quality Built Into Every Stage
             </h1>
             <p className="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed font-sans">
@@ -36,16 +36,16 @@ export default function QualityAssurance() {
           <div className="space-y-6">
             <div className="border-b border-slate-200 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <span className="text-xs font-mono font-bold text-red-600 uppercase tracking-widest block mb-1">
-                  ✦ ACCREDITED AUTOMOTIVE QUALITY STANDARDS
+                <span className="text-xs font-mono font-bold text-red-600 tracking-widest block mb-1">
+                  ✦ Accredited Automotive Quality Standards
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 uppercase font-heading">
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading">
                   Official Quality &amp; Compliance Certifications
                 </h2>
               </div>
               <span className="px-3.5 py-1.5 bg-emerald-100 border border-emerald-300 text-emerald-800 font-mono text-xs font-bold rounded-full self-start sm:self-auto flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>INTERNATIONALLY AUDITED &amp; COMPLIANT</span>
+                <span>Internationally Audited &amp; Compliant</span>
               </span>
             </div>
 
@@ -56,11 +56,11 @@ export default function QualityAssurance() {
               <div className="bg-white border-2 border-slate-200 hover:border-red-600 rounded-3xl p-6 sm:p-8 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group relative overflow-hidden">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="px-3 py-1 bg-red-50 text-red-600 border border-red-200 font-mono text-xs font-bold uppercase rounded-full">
-                      ISO 9001:2015 CERTIFIED
+                    <span className="px-3 py-1 bg-red-50 text-red-600 border border-red-200 font-mono text-xs font-bold rounded-full">
+                      ISO 9001:2015 Certified
                     </span>
                     <span className="text-xs font-mono text-slate-500 font-semibold">
-                      QMS STANDARD
+                      QMS Standard
                     </span>
                   </div>
 
@@ -74,7 +74,7 @@ export default function QualityAssurance() {
                   </div>
 
                   <div>
-                    <h3 className="text-xl font-extrabold text-slate-900 uppercase font-heading">
+                    <h3 className="text-xl font-extrabold text-slate-900 font-heading">
                       ISO 9001:2015 Quality Management
                     </h3>
                     <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed font-sans">
@@ -84,10 +84,10 @@ export default function QualityAssurance() {
                 </div>
 
                 <div className="pt-4 mt-6 border-t border-slate-100 flex items-center justify-between font-mono text-xs">
-                  <span className="text-slate-500 font-medium">SCOPE: Manufacturing Systems</span>
+                  <span className="text-slate-500 font-medium">Scope: Manufacturing Systems</span>
                   <span className="text-emerald-600 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>VERIFIED</span>
+                    <span>Verified</span>
                   </span>
                 </div>
               </div>
@@ -96,11 +96,11 @@ export default function QualityAssurance() {
               <div className="bg-white border-2 border-slate-200 hover:border-red-600 rounded-3xl p-6 sm:p-8 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group relative overflow-hidden">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="px-3 py-1 bg-red-50 text-red-600 border border-red-200 font-mono text-xs font-bold uppercase rounded-full">
-                      IATF 16949:2016 COMPLIANT
+                    <span className="px-3 py-1 bg-red-50 text-red-600 border border-red-200 font-mono text-xs font-bold rounded-full">
+                      IATF 16949:2016 Compliant
                     </span>
                     <span className="text-xs font-mono text-slate-500 font-semibold">
-                      AUTOMOTIVE OEM SPEC
+                      Automotive OEM Spec
                     </span>
                   </div>
 
@@ -114,7 +114,7 @@ export default function QualityAssurance() {
                   </div>
 
                   <div>
-                    <h3 className="text-xl font-extrabold text-slate-900 uppercase font-heading">
+                    <h3 className="text-xl font-extrabold text-slate-900 font-heading">
                       IATF 16949 Automotive Standard
                     </h3>
                     <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed font-sans">
@@ -124,10 +124,10 @@ export default function QualityAssurance() {
                 </div>
 
                 <div className="pt-4 mt-6 border-t border-slate-100 flex items-center justify-between font-mono text-xs">
-                  <span className="text-slate-500 font-medium">SPEC: Automotive Grade Dampers</span>
+                  <span className="text-slate-500 font-medium">Spec: Automotive Grade Dampers</span>
                   <span className="text-emerald-600 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>VERIFIED</span>
+                    <span>Verified</span>
                   </span>
                 </div>
               </div>
@@ -140,7 +140,7 @@ export default function QualityAssurance() {
         <div className="space-y-6">
           <ScrollReveal direction="up" delay={200}>
             <div className="border-b border-slate-200 pb-4">
-              <h2 className="text-2xl font-black text-slate-900 uppercase font-heading">
+              <h2 className="text-2xl font-black text-slate-900 font-heading">
                 6-Stage Quality Control Pipeline
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">
@@ -158,12 +158,12 @@ export default function QualityAssurance() {
                       <span className="w-9 h-9 bg-red-600 text-white font-mono font-black text-xs flex items-center justify-center rounded-xl shadow-md">
                         0{step.id}
                       </span>
-                      <span className="text-[10px] font-mono font-bold text-[#AAB4C2] uppercase tracking-widest">
-                        STAGE {step.id} OF 6
+                      <span className="text-[10px] font-mono font-bold text-[#AAB4C2] tracking-widest">
+                        Stage {step.id} of 6
                       </span>
                     </div>
 
-                    <h3 className="text-base sm:text-lg font-black text-[#F5F7FA] uppercase font-heading group-hover:text-red-400 transition-colors leading-tight">
+                    <h3 className="text-base sm:text-lg font-black text-[#F5F7FA] font-heading group-hover:text-red-400 transition-colors leading-tight">
                       {step.title}
                     </h3>
 
@@ -173,8 +173,8 @@ export default function QualityAssurance() {
                   </div>
 
                   <div className="pt-3 border-t border-[#263448] relative z-10 bg-[#0B1322] p-3 rounded-2xl border border-[#263448]">
-                    <span className="text-[10px] font-mono text-[#AAB4C2] block uppercase font-semibold">
-                      AUDIT / INSPECTION METHOD:
+                    <span className="text-[10px] font-mono text-[#AAB4C2] block font-semibold">
+                      Audit / Inspection Method:
                     </span>
                     <span className="text-xs font-mono font-bold text-emerald-400 block mt-0.5">
                       ✓ {step.inspectionDetail}

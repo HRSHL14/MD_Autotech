@@ -7,11 +7,16 @@ export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
     resolve: {
+      preserveSymlinks: true,
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
     },
     server: {
+      fs: {
+        strict: false,
+        allow: ['..', 'F:/TY 1/WT', 'F:/md auto wt cp', 'F:/ty1/wt'],
+      },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâ€”file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

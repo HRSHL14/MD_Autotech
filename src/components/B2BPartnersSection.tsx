@@ -16,33 +16,33 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
   const targetAudiences = [
     {
       icon: Store,
-      tag: 'DEALERSHIP NETWORK',
-      mobileTag: 'DEALERS',
-      title: 'SPARE PARTS DEALERS',
+      tag: 'Dealership Network',
+      mobileTag: 'Dealers',
+      title: 'Spare Parts Dealers',
       subtitle: 'High-margin two-wheeler suspension spares for your dealership.',
       image: '/b2b1.png',
     },
     {
       icon: Building,
-      tag: 'TERRITORY SUPPLY',
-      mobileTag: 'DISTRIBUTORS',
-      title: 'REGIONAL DISTRIBUTORS',
+      tag: 'Territory Supply',
+      mobileTag: 'Distributors',
+      title: 'Regional Distributors',
       subtitle: 'State territory supply rights & bulk container freight.',
       image: '/b2b2.png',
     },
     {
       icon: Truck,
-      tag: 'RETAIL COUNTERS',
-      mobileTag: 'RETAILERS',
-      title: 'AUTO PARTS RETAILERS',
+      tag: 'Retail Counters',
+      mobileTag: 'Retailers',
+      title: 'Auto Parts Retailers',
       subtitle: 'Direct wholesale damper stock packaged for retail counters.',
       image: '/b2b3.png',
     },
     {
       icon: Wrench,
-      tag: 'REPAIR & OEM-FIT',
-      mobileTag: 'WORKSHOPS',
-      title: 'WORKSHOPS & SERVICE',
+      tag: 'Repair & OEM-Fit',
+      mobileTag: 'Workshops',
+      title: 'Workshops & Service',
       subtitle: 'OEM-fit rear shocks & front fork assemblies for repair jobs.',
       image: '/b2b4.jpg',
     },
@@ -59,8 +59,8 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
         {/* Section Header with Upward Scroll Reveal */}
         <ScrollReveal direction="up" delay={0}>
           <div className="text-center max-w-3xl mx-auto space-y-1 sm:space-y-1.5">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 uppercase tracking-tight font-heading leading-tight whitespace-nowrap">
-              POWERING TWO-WHEELER <span className="text-red-600">MOBILITY</span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight font-heading leading-tight whitespace-nowrap">
+              Powering Two-Wheeler <span className="text-red-600">Mobility</span>
             </h2>
             <p className="text-slate-600 text-sm sm:text-base lg:text-lg leading-snug sm:leading-relaxed font-sans max-w-2xl mx-auto">
               Factory-direct supply of shock absorbers, suspension systems, and automobile components for dealers, distributors, retailers, and service workshops across India.
@@ -90,7 +90,7 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
 
                   {/* Top Row: Red Pill Tag (Left) & Dark Circle Icon (Right) */}
                   <div className="relative z-10 flex items-center justify-between w-full">
-                    <span className="px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-red-600 text-white font-mono font-black text-[9px] sm:text-xs uppercase tracking-wider rounded-full shadow-md border border-red-500/30 shrink-0">
+                    <span className="px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-red-600 text-white font-mono font-black text-[9px] sm:text-xs tracking-wider rounded-full shadow-md border border-red-500/30 shrink-0">
                       <span className="sm:hidden">{card.mobileTag}</span>
                       <span className="hidden sm:inline">{card.tag}</span>
                     </span>
@@ -101,7 +101,7 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
 
                   {/* Bottom Row: Large Bold White Title */}
                   <div className="relative z-10 text-left pt-3 sm:pt-6">
-                    <h3 className="text-base sm:text-xl lg:text-2xl font-black text-white uppercase tracking-tight font-heading leading-tight group-hover:text-red-400 transition-colors drop-shadow-sm">
+                    <h3 className="text-base sm:text-xl lg:text-2xl font-black text-white tracking-tight font-heading leading-tight group-hover:text-red-400 transition-colors drop-shadow-sm">
                       {card.title}
                     </h3>
                   </div>
@@ -117,9 +117,9 @@ export default function B2BPartnersSection({ onOpenQuoteModal }: B2BPartnersSect
           <div className="text-center flex justify-center pt-0.5 sm:pt-2">
             <button
               onClick={() => onOpenQuoteModal('Dealer')}
-              className="cursor-pointer px-6 sm:px-9 lg:px-10 py-2.5 sm:py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-black text-[11px] sm:text-sm uppercase tracking-wider rounded-full shadow-lg shadow-red-950/20 hover:shadow-xl hover:shadow-red-950/30 transition-all transform hover:scale-[1.03] active:scale-[0.98] flex items-center gap-2.5 group border border-red-500/40"
+              className="cursor-pointer px-6 sm:px-9 lg:px-10 py-2.5 sm:py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-black text-[11px] sm:text-sm tracking-wider rounded-full shadow-lg shadow-red-950/20 hover:shadow-xl hover:shadow-red-950/30 transition-all transform hover:scale-[1.03] active:scale-[0.98] flex items-center gap-2.5 group border border-red-500/40"
             >
-              <span>GET WHOLESALE QUOTE</span>
+              <span>Get Wholesale Quote</span>
               <ArrowRight className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 text-white group-hover:translate-x-1 transition-transform shrink-0" />
             </button>
           </div>

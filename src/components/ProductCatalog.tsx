@@ -59,7 +59,7 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
         {/* 1. Page Header */}
         <div className="border-b border-slate-200 pb-3 sm:pb-6 flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-xl sm:text-4xl font-extrabold text-slate-900 uppercase font-heading tracking-tight">
+            <h1 className="text-xl sm:text-4xl font-extrabold text-slate-900 font-heading tracking-tight">
               Suspension Products &amp; Applications
             </h1>
           </div>
@@ -72,7 +72,7 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
           <aside className="hidden lg:block lg:col-span-3 bg-white border border-slate-200/90 p-5 rounded-2xl space-y-6 shadow-xs">
             
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <span className="text-xs font-mono font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <span className="text-xs font-mono font-bold text-slate-900 tracking-wider flex items-center gap-2">
                 <Filter className="w-4 h-4 text-red-600" />
                 Catalogue Filters
               </span>
@@ -91,8 +91,8 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
 
             {/* Vehicle Brand Filter */}
             <div>
-              <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-700 mb-2">
-                VEHICLE BRAND
+              <label className="block text-xs font-mono font-bold tracking-wider text-slate-700 mb-2">
+                Vehicle Brand
               </label>
               <div className="space-y-1">
                 {brands.map((b) => (
@@ -119,8 +119,8 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
             
             {/* Results Summary Header */}
             <div className="flex items-center justify-between bg-white border border-slate-200/90 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs font-mono shadow-xs">
-              <span className="text-slate-800 font-bold uppercase">
-                SHOWING {filteredProducts.length} PRODUCTS
+              <span className="text-slate-800 font-bold">
+                Showing {filteredProducts.length} Products
               </span>
               <span className="text-slate-500 hidden sm:inline">
                 Filtered by: <strong className="text-slate-900">{selectedBrand}</strong>
@@ -136,7 +136,7 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
                     setSelectedBrand('All');
                     setSearchQuery('');
                   }}
-                  className="px-5 py-2.5 bg-slate-900 text-white text-xs font-bold uppercase rounded-full cursor-pointer hover:bg-slate-800 transition-all"
+                  className="px-5 py-2.5 bg-slate-900 text-white text-xs font-bold rounded-full cursor-pointer hover:bg-slate-800 transition-all"
                 >
                   Clear All Filters
                 </button>
@@ -157,7 +157,7 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
                           className="w-full h-full object-contain scale-120 sm:scale-105 group-hover:scale-125 sm:group-hover:scale-110 transition-transform duration-300 drop-shadow-sm"
                           loading="lazy"
                         />
-                        <span className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 px-1.5 py-0.5 sm:px-2.5 sm:py-1 bg-slate-900/90 backdrop-blur-xs text-white font-mono font-bold text-[8px] sm:text-[10px] uppercase rounded sm:rounded-full shadow-sm">
+                        <span className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 px-1.5 py-0.5 sm:px-2.5 sm:py-1 bg-slate-900/90 backdrop-blur-xs text-white font-mono font-bold text-[8px] sm:text-[10px] rounded sm:rounded-full shadow-sm">
                           #{prod.partNo}
                         </span>
                       </div>
@@ -165,8 +165,8 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
                       {/* Metadata */}
                       <div className="space-y-0.5 sm:space-y-1.5 px-0.5">
                         <div className="flex items-center justify-between text-[9px] sm:text-xs font-sans">
-                          <span className="font-extrabold text-red-600 uppercase tracking-wide truncate">{prod.brand}</span>
-                          <span className="text-slate-400 font-mono text-[8px] sm:text-[11px] uppercase tracking-wider">{prod.applicationType}</span>
+                          <span className="font-extrabold text-red-600 tracking-wide truncate">{prod.brand}</span>
+                          <span className="text-slate-400 font-mono text-[8px] sm:text-[11px] tracking-wider">{prod.applicationType}</span>
                         </div>
 
                         <h3 className="text-[11px] sm:text-base lg:text-lg font-black text-slate-900 group-hover:text-red-600 transition-colors line-clamp-1 font-heading">
@@ -237,9 +237,9 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
               className="bg-white border-t border-slate-200 w-full max-h-[85vh] overflow-y-auto rounded-t-3xl p-6 space-y-5 shadow-2xl relative cursor-default"
             >
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                <span className="text-sm font-mono font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                <span className="text-sm font-mono font-black text-slate-900 tracking-wider flex items-center gap-2">
                   <Filter className="w-4 h-4 text-red-600" />
-                  FILTER CATALOGUE
+                  Filter Catalogue
                 </span>
                 <button
                   onClick={() => setMobileFilterOpen(false)}
@@ -251,8 +251,8 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
 
               {/* Vehicle Brand Pills */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
-                  VEHICLE BRAND
+                <label className="block text-xs font-mono font-bold tracking-wider text-slate-700">
+                  Vehicle Brand
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {brands.map((b) => (
@@ -282,15 +282,15 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
                     setSearchQuery('');
                     setMobileFilterOpen(false);
                   }}
-                  className="px-4 py-3 border border-slate-300 text-slate-700 font-mono font-bold text-xs uppercase rounded-full cursor-pointer"
+                  className="px-4 py-3 border border-slate-300 text-slate-700 font-mono font-bold text-xs rounded-full cursor-pointer"
                 >
-                  RESET
+                  Reset
                 </button>
                 <button
                   onClick={() => setMobileFilterOpen(false)}
-                  className="flex-1 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white font-mono font-bold text-xs uppercase tracking-wider rounded-full shadow-md cursor-pointer"
+                  className="flex-1 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white font-mono font-bold text-xs tracking-wider rounded-full shadow-md cursor-pointer"
                 >
-                  SHOW {filteredProducts.length} RESULTS
+                  Show {filteredProducts.length} Results
                 </button>
               </div>
 

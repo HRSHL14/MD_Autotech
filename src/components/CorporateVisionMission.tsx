@@ -22,13 +22,13 @@ export default function CorporateVisionMission() {
           <ScrollReveal direction="up" delay={180}>
             <div className="p-7 sm:p-9 lg:p-12 min-h-[250px] sm:min-h-[280px] bg-white border border-slate-200 border-l-4 border-l-red-600 rounded-3xl shadow-md hover:shadow-xl hover:border-slate-300 transition-all duration-300 flex flex-col justify-between space-y-5 sm:space-y-6 relative overflow-hidden group h-full">
               <div className="absolute -bottom-6 -right-6 text-slate-200 font-heading font-black text-6xl sm:text-7xl select-none pointer-events-none opacity-60 group-hover:text-red-100 transition-colors">
-                VISION
+                Vision
               </div>
 
               <div className="flex items-center gap-2.5 relative z-10">
                 <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse" />
-                <span className="text-xs font-mono font-black text-red-600 tracking-widest uppercase">
-                  OUR VISION
+                <span className="text-xs font-mono font-black text-red-600 tracking-widest">
+                  Our Vision
                 </span>
               </div>
               
@@ -42,13 +42,13 @@ export default function CorporateVisionMission() {
           <ScrollReveal direction="up" delay={400}>
             <div className="p-7 sm:p-9 lg:p-12 min-h-[250px] sm:min-h-[280px] bg-white border border-slate-200 border-l-4 border-l-slate-900 rounded-3xl shadow-md hover:shadow-xl hover:border-slate-300 transition-all duration-300 flex flex-col justify-between space-y-5 sm:space-y-6 relative overflow-hidden group h-full">
               <div className="absolute -bottom-6 -right-6 text-slate-200 font-heading font-black text-6xl sm:text-7xl select-none pointer-events-none opacity-60 group-hover:text-slate-200 transition-colors">
-                MISSION
+                Mission
               </div>
 
               <div className="flex items-center gap-2.5 relative z-10">
                 <span className="w-2.5 h-2.5 rounded-full bg-slate-900" />
-                <span className="text-xs font-mono font-black text-slate-900 tracking-widest uppercase">
-                  OUR MISSION
+                <span className="text-xs font-mono font-black text-slate-900 tracking-widest">
+                  Our Mission
                 </span>
               </div>
               
@@ -63,9 +63,9 @@ export default function CorporateVisionMission() {
         {/* Bottom Brand Statement Banner */}
         <ScrollReveal direction="up" delay={400}>
           <div className="pt-6 sm:pt-10 border-t border-slate-200/80 flex flex-col items-center justify-center text-center space-y-3">
-            {/* Clean MD AUTOTECH Text Header */}
-            <span className="text-xs font-mono font-black tracking-widest text-slate-900 uppercase block">
-              MD AUTOTECH
+            {/* Clean MD AutoTech Text Header */}
+            <span className="text-xs font-mono font-black tracking-widest text-slate-900 block">
+              MD AutoTech
             </span>
 
             {/* Flanked Tagline */}

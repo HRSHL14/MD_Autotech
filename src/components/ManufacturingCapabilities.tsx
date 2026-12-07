@@ -24,10 +24,10 @@ export default function ManufacturingCapabilities({ onOpenQuoteModal }: Manufact
         <ScrollReveal direction="up" delay={0}>
           <div className="border-b border-slate-200 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-3xl">
-              <span className="text-xs font-mono font-bold text-red-600 uppercase tracking-widest block mb-2">
-                ✦ INDUSTRIAL INFRASTRUCTURE &amp; PRODUCTION
+              <span className="text-xs font-mono font-bold text-red-600 tracking-widest block mb-2">
+                ✦ Industrial Infrastructure &amp; Production
               </span>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 uppercase font-heading tracking-tight">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 font-heading tracking-tight">
                 From Engineering to Production
               </h1>
               <p className="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed font-sans">
@@ -37,9 +37,9 @@ export default function ManufacturingCapabilities({ onOpenQuoteModal }: Manufact
 
             <button
               onClick={onOpenQuoteModal}
-              className="cursor-pointer px-7 py-3.5 bg-gradient-to-r from-red-600 via-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 rounded-full shadow-md hover:shadow-lg transition-all self-start md:self-auto shrink-0 border border-red-500/40"
+              className="cursor-pointer px-7 py-3.5 bg-gradient-to-r from-red-600 via-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white text-xs font-black tracking-wider flex items-center gap-2 rounded-full shadow-md hover:shadow-lg transition-all self-start md:self-auto shrink-0 border border-red-500/40"
             >
-              <span>GET FACTORY QUOTE</span>
+              <span>Get Factory Quote</span>
               <ArrowRight className="w-4 h-4 text-white" />
             </button>
           </div>
@@ -65,7 +65,7 @@ export default function ManufacturingCapabilities({ onOpenQuoteModal }: Manufact
 
                 {/* Top Bar: Pill Tag + Icon Button */}
                 <div className="flex items-center justify-between relative z-10">
-                  <span className="px-4 py-1.5 bg-red-600 text-white font-mono text-xs font-black uppercase tracking-wider rounded-xl shadow-md border border-red-500/50">
+                  <span className="px-4 py-1.5 bg-red-600 text-white font-mono text-xs font-black tracking-wider rounded-xl shadow-md border border-red-500/50">
                     {cap.category}
                   </span>
 
@@ -76,7 +76,7 @@ export default function ManufacturingCapabilities({ onOpenQuoteModal }: Manufact
 
                 {/* Bottom Content Area */}
                 <div className="relative z-10 pt-20">
-                  <h2 className="text-2xl sm:text-3xl font-black text-white uppercase font-heading leading-tight tracking-tight drop-shadow-md group-hover:text-red-400 transition-colors">
+                  <h2 className="text-2xl sm:text-3xl font-black text-white font-heading leading-tight tracking-tight drop-shadow-md group-hover:text-red-400 transition-colors">
                     {cap.title}
                   </h2>
                 </div>
@@ -101,10 +101,10 @@ export default function ManufacturingCapabilities({ onOpenQuoteModal }: Manufact
             <div className="absolute inset-0 bg-gradient-to-r from-[#0B1322] via-[#0B1322]/60 via-40% to-transparent pointer-events-none" />
 
             <div className="lg:col-span-8 space-y-3 relative z-10">
-              <div className="text-xs text-red-500 font-bold uppercase tracking-widest">
-                ✦ MANUFACTURING FACILITY: NASIK MIDC &amp; PUNE AUTOMOTIVE ZONE
+              <div className="text-xs text-red-500 font-bold tracking-widest">
+                ✦ Manufacturing Facility: Nasik MIDC &amp; Pune Automotive Zone
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black uppercase text-[#F5F7FA] font-heading leading-tight drop-shadow-md">
+              <h3 className="text-2xl sm:text-3xl font-black text-[#F5F7FA] font-heading leading-tight drop-shadow-md">
                 Dedicated OEM &amp; Aftermarket Batch Capacity
               </h3>
               <p className="text-[#AAB4C2] text-xs sm:text-sm leading-relaxed font-sans font-medium">
@@ -114,15 +114,15 @@ export default function ManufacturingCapabilities({ onOpenQuoteModal }: Manufact
 
             <div className="lg:col-span-4 bg-[#111C2E]/90 backdrop-blur-xs border border-[#263448] p-5 rounded-2xl text-xs space-y-3 shadow-inner relative z-10">
               <div className="flex justify-between border-b border-[#263448] pb-2">
-                <span className="text-[#AAB4C2] font-medium">QUALITY FRAMEWORK:</span>
+                <span className="text-[#AAB4C2] font-medium">Quality Framework:</span>
                 <span className="text-red-500 font-bold">IATF 16949</span>
               </div>
               <div className="flex justify-between border-b border-[#263448] pb-2">
-                <span className="text-[#AAB4C2] font-medium">NASIK FACILITY:</span>
+                <span className="text-[#AAB4C2] font-medium">Nasik Facility:</span>
                 <span className="text-[#F5F7FA] font-bold">Primary Core Plant</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#AAB4C2] font-medium">PUNE CENTER:</span>
+                <span className="text-[#AAB4C2] font-medium">Pune Center:</span>
                 <span className="text-[#F5F7FA] font-bold">Distribution Hub</span>
               </div>
             </div>

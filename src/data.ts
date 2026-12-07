@@ -328,7 +328,7 @@ export const DISTRIBUTORS: DistributorLocation[] = [
     address: 'E 31, MIDC Satpur, Nasik - 422007, Maharashtra, India',
     phone: '+91 70307 27770',
     email: 'contact@mdautotech.com',
-    type: 'NASIK CORE PLANT (HQ)',
+    type: 'Nasik Core Plant (HQ)',
     coordinates: { lat: 19.9975, lng: 73.7498 },
   },
   {

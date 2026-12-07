@@ -39,6 +39,52 @@ export interface CartItem {
   quantity: number;
 }
 
+export type OrderStatus = 'pending' | 'reviewed' | 'approved' | 'dispatched' | 'delivered' | 'cancelled';
+
+export interface AdminOrderItem {
+  productId: string;
+  partNo: string;
+  name: string;
+  quantity: number;
+  unitPrice?: number;
+}
+
+export interface AdminOrder {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  companyName: string;
+  email: string;
+  phone: string;
+  city: string;
+  businessType: string;
+  items: AdminOrderItem[];
+  totalUnits: number;
+  estimatedValue: number;
+  message?: string;
+  status: OrderStatus;
+  createdAt: string;
+  dispatchedAt?: string;
+  trackingNumber?: string;
+  transporterName?: string;
+  notes?: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  productId: string;
+  partNo: string;
+  name: string;
+  brand: 'Hero' | 'Honda' | 'Bajaj' | 'TVS' | 'Yamaha' | string;
+  category: string;
+  currentStock: number;
+  minThreshold: number;
+  unitCost: number;
+  wholesalePrice: number;
+  lastUpdated: string;
+  location?: string;
+}
+
 export interface QuoteRequest {
   id: string;
   customerName: string;
@@ -52,7 +98,7 @@ export interface QuoteRequest {
   quantityTier?: '50' | '100' | '500+' | string;
   items?: QuoteItemRequest[];
   message?: string;
-  status: 'pending' | 'reviewed' | 'approved';
+  status: OrderStatus;
   createdAt: string;
 }
 

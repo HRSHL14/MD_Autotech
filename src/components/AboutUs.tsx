@@ -12,25 +12,25 @@ export default function AboutUs() {
     {
       year: '1979',
       shortYear: "'79",
-      title: 'FOUNDATION',
+      title: 'Foundation',
       description: 'Enterprise established by Mr. K J Patil, a Mechanical Engineer focused on precision automotive component manufacturing.',
     },
     {
       year: '1995',
       shortYear: "'95",
-      title: 'INDUSTRIAL EXPANSION',
+      title: 'Industrial Expansion',
       description: 'Expanded production to heavy-duty suspension dampers and specialized fluor-elastomer fluid seal components.',
     },
     {
       year: '2010',
       shortYear: "'10",
-      title: 'AUTOMATED INFRASTRUCTURE',
+      title: 'Automated Infrastructure',
       description: 'Commissioned CNC spring coiling formers and computerized hydraulic dynamometer testing rigs.',
     },
     {
       year: 'PRESENT',
       shortYear: "'26",
-      title: 'MODERN B2B SUPPLY NETWORK',
+      title: 'Modern B2B Supply Network',
       description: 'Operating across western India facilities serving spare-parts dealers, distributors, and aftermarket automotive trade.',
     },
   ];
@@ -45,10 +45,10 @@ export default function AboutUs() {
         {/* Editorial Header with Upward Scroll Reveal */}
         <ScrollReveal direction="up" delay={0}>
           <div className="border-b border-slate-200 pb-6 max-w-3xl">
-            <span className="text-xs font-mono font-bold text-red-600 uppercase tracking-widest block mb-2">
-              ✦ MD AUTOTECH CORPORATE HERITAGE &amp; VALUES
+            <span className="text-xs font-mono font-bold text-red-600 tracking-widest block mb-2">
+              ✦ MD AutoTech Corporate Heritage &amp; Values
             </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 uppercase font-heading tracking-tight">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 font-heading tracking-tight">
               Precision Manufacturing Heritage
             </h1>
             <p className="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed font-sans">
@@ -64,10 +64,10 @@ export default function AboutUs() {
             <ScrollReveal direction="up" delay={150}>
               <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-slate-800 text-white p-8 sm:p-10 rounded-3xl shadow-xl space-y-6 flex flex-col justify-between relative overflow-hidden h-full">
                 <div className="space-y-4 relative z-10">
-                  <span className="text-xs font-mono font-bold text-red-400 uppercase tracking-widest block">
-                    OUR ORIGIN STORY
+                  <span className="text-xs font-mono font-bold text-red-400 tracking-widest block">
+                    Our Origin Story
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-black text-white uppercase font-heading leading-tight">
+                  <h2 className="text-2xl sm:text-3xl font-black text-white font-heading leading-tight">
                     Founded on Mechanical Engineering Excellence
                   </h2>
 
@@ -82,11 +82,11 @@ export default function AboutUs() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800 text-xs font-mono relative z-10">
                   <div className="bg-slate-900/90 p-4 border border-slate-800 rounded-2xl shadow-inner">
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">CORE PHILOSOPHY</span>
+                    <span className="text-slate-400 block text-[10px] font-bold">Core Philosophy</span>
                     <span className="text-white font-bold block mt-1">Experience. Execution. Excellence.</span>
                   </div>
                   <div className="bg-slate-900/90 p-4 border border-slate-800 rounded-2xl shadow-inner">
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">QUALITY FRAMEWORK</span>
+                    <span className="text-slate-400 block text-[10px] font-bold">Quality Framework</span>
                     <span className="text-red-400 font-bold block mt-1">ISO 9001:2015 &amp; IATF 16949</span>
                   </div>
                 </div>
@@ -98,10 +98,10 @@ export default function AboutUs() {
             <ScrollReveal direction="up" delay={300}>
               <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-8 sm:p-10 rounded-3xl flex flex-col justify-between space-y-6 font-mono shadow-xl border border-slate-800 relative overflow-hidden h-full">
                 <div className="space-y-4 relative z-10">
-                  <span className="text-xs text-red-400 font-bold uppercase tracking-widest block">
-                    CORPORATE VALUES
+                  <span className="text-xs text-red-400 font-bold tracking-widest block">
+                    Corporate Values
                   </span>
-                  <div className="text-xl sm:text-2xl font-black uppercase text-white font-heading leading-tight">
+                  <div className="text-xl sm:text-2xl font-black text-white font-heading leading-tight">
                     &ldquo;Reliable products built on verified engineering standards.&rdquo;
                   </div>
                   <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-sans">
@@ -111,11 +111,11 @@ export default function AboutUs() {
 
                 <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl text-xs space-y-3 relative z-10 shadow-inner">
                   <div className="flex justify-between border-b border-slate-800 pb-2">
-                    <span className="text-slate-400">CORE FOCUS:</span>
+                    <span className="text-slate-400">Core Focus:</span>
                     <span className="text-red-400 font-bold">Two-Wheeler Suspension</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">FACILITIES:</span>
+                    <span className="text-slate-400">Facilities:</span>
                     <span className="text-white font-bold">Nasik Core Plant &amp; Pune</span>
                   </div>
                 </div>
@@ -129,10 +129,10 @@ export default function AboutUs() {
         <div className="space-y-8 pt-6">
           <ScrollReveal direction="up" delay={100}>
             <div className="border-b border-slate-200 pb-4">
-              <span className="text-xs font-mono font-bold text-red-600 uppercase tracking-widest block mb-1">
-                ✦ EVOLUTION &amp; HISTORICAL PROGRESSION
+              <span className="text-xs font-mono font-bold text-red-600 tracking-widest block mb-1">
+                ✦ Evolution &amp; Historical Progression
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 uppercase font-heading">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 font-heading">
                 Industrial Development Milestones
               </h2>
             </div>
@@ -165,7 +165,7 @@ export default function AboutUs() {
                         <div className="text-2xl sm:text-3xl font-black text-red-500 font-mono tracking-tight">
                           {item.year}
                         </div>
-                        <h3 className="text-sm sm:text-base font-black text-white uppercase font-heading group-hover:text-red-400 transition-colors leading-tight">
+                        <h3 className="text-sm sm:text-base font-black text-white font-heading group-hover:text-red-400 transition-colors leading-tight">
                           {item.title}
                         </h3>
                         <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-sans pt-1">

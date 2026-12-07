@@ -29,10 +29,10 @@ export default function BrandLogoMarquee() {
 
       {/* Header */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 mb-8 sm:mb-10 lg:mb-12 text-center relative z-10 space-y-1.5">
-        <span className="text-xs font-mono font-bold text-red-500 uppercase tracking-widest block">
-          ✦ BUILT AROUND EVERY PLATFORM
+        <span className="text-xs font-mono font-bold text-red-500 tracking-widest block">
+          ✦ Built Around Every Platform
         </span>
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white uppercase tracking-tight font-heading">
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight font-heading">
           Supported <span className="text-red-500">Two-Wheeler Brands</span> &amp; Standards
         </h2>
         <p className="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed font-sans">
@@ -63,10 +63,10 @@ export default function BrandLogoMarquee() {
                     </div>
                   </div>
                   <div className="border-t sm:border-t-0 sm:border-l border-slate-800 pt-1 sm:pt-0 sm:pl-3 w-full sm:w-auto">
-                    <div className="font-heading font-black text-xs sm:text-sm text-white uppercase tracking-tight whitespace-nowrap">
+                    <div className="font-heading font-black text-xs sm:text-sm text-white tracking-tight whitespace-nowrap">
                       {item.name}
                     </div>
-                    <div className="font-mono text-[9px] sm:text-[10px] text-slate-400 font-semibold uppercase tracking-wider whitespace-nowrap">
+                    <div className="font-mono text-[9px] sm:text-[10px] text-slate-400 font-semibold tracking-wider whitespace-nowrap">
                       {item.tag}
                     </div>
                   </div>
@@ -96,10 +96,10 @@ export default function BrandLogoMarquee() {
                     </div>
                   </div>
                   <div className="border-t sm:border-t-0 sm:border-l border-slate-800 pt-1 sm:pt-0 sm:pl-3 w-full sm:w-auto">
-                    <div className="font-heading font-black text-xs sm:text-sm text-white uppercase tracking-tight whitespace-nowrap">
+                    <div className="font-heading font-black text-xs sm:text-sm text-white tracking-tight whitespace-nowrap">
                       {item.name}
                     </div>
-                    <div className="font-mono text-[9px] sm:text-[10px] text-slate-400 font-semibold uppercase tracking-wider whitespace-nowrap">
+                    <div className="font-mono text-[9px] sm:text-[10px] text-slate-400 font-semibold tracking-wider whitespace-nowrap">
                       {item.tag}
                     </div>
                   </div>
@@ -129,10 +129,10 @@ export default function BrandLogoMarquee() {
                     </div>
                   </div>
                   <div className="border-t sm:border-t-0 sm:border-l border-slate-800 pt-1 sm:pt-0 sm:pl-3 w-full sm:w-auto">
-                    <div className="font-heading font-black text-xs sm:text-sm text-white uppercase tracking-tight whitespace-nowrap">
+                    <div className="font-heading font-black text-xs sm:text-sm text-white tracking-tight whitespace-nowrap">
                       {item.name}
                     </div>
-                    <div className="font-mono text-[9px] sm:text-[10px] text-slate-400 font-semibold uppercase tracking-wider whitespace-nowrap">
+                    <div className="font-mono text-[9px] sm:text-[10px] text-slate-400 font-semibold tracking-wider whitespace-nowrap">
                       {item.tag}
                     </div>
                   </div>

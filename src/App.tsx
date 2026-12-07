@@ -18,14 +18,27 @@ import QualityAssurance from './components/QualityAssurance';
 import ManufacturingCapabilities from './components/ManufacturingCapabilities';
 import AboutUs from './components/AboutUs';
 import QuoteBuilder from './components/QuoteBuilder';
+import AuthPage from './components/AuthPage';
+import AdminPortal from './components/AdminPortal';
+import UserOrdersPage from './components/UserOrdersPage';
 import { PRODUCTS } from './data';
 import { Product, CartItem } from './types';
 import { X } from 'lucide-react';
 
 const CART_STORAGE_KEY = 'md_autotech_cart_v1';
 
+const getInitialTab = (): string => {
+  if (typeof window !== 'undefined') {
+    const hash = window.location.hash.replace('#', '').trim();
+    if (hash) return hash;
+    const saved = sessionStorage.getItem('md_active_tab');
+    if (saved) return saved;
+  }
+  return 'home';
+};
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<string>('home');
+  const [activeTab, setActiveTab] = useState<string>(getInitialTab);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quoteModalProduct, setQuoteModalProduct] = useState<string>('');
   const [quoteModalBusinessType, setQuoteModalBusinessType] = useState<string>('Dealer');
@@ -43,6 +56,16 @@ export default function App() {
     }
     return [];
   });
+
+  // Persist activeTab to sessionStorage and keep URL hash aligned
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('md_active_tab', activeTab);
+      if (window.location.hash.replace('#', '') !== activeTab) {
+        window.history.replaceState({ tab: activeTab }, '', `#${activeTab}`);
+      }
+    } catch (e) {}
+  }, [activeTab]);
 
   // Sync cart to user cache (localStorage)
   useEffect(() => {
@@ -65,19 +88,20 @@ export default function App() {
     };
   }, [quoteModalOpen]);
 
-  // Handle mobile hardware back button and browser history
+  // Handle mobile hardware back button, hashchange, and browser history
   useEffect(() => {
-    if (!window.history.state) {
-      window.history.replaceState({ tab: 'home' }, '', '#home');
-    }
-
-    const handlePopState = () => {
+    const handlePopAndHashState = () => {
       if (quoteModalOpen) {
         setQuoteModalOpen(false);
         return;
       }
       
-      setActiveTab('home');
+      const currentHash = window.location.hash.replace('#', '').trim();
+      if (currentHash) {
+        setActiveTab(currentHash);
+      } else {
+        setActiveTab('home');
+      }
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
@@ -89,10 +113,12 @@ export default function App() {
       }
     };
 
-    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('popstate', handlePopAndHashState);
+    window.addEventListener('hashchange', handlePopAndHashState);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('popstate', handlePopAndHashState);
+      window.removeEventListener('hashchange', handlePopAndHashState);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [quoteModalOpen]);
@@ -101,6 +127,9 @@ export default function App() {
     if (tab !== activeTab) {
       window.history.pushState({ tab }, '', `#${tab}`);
       setActiveTab(tab);
+      try {
+        sessionStorage.setItem('md_active_tab', tab);
+      } catch (e) {}
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -141,6 +170,10 @@ export default function App() {
   const handleSelectProductFromFitment = (product: Product) => {
     handleTabChange('products');
   };
+
+  if (activeTab === 'admin') {
+    return <AdminPortal onBackToStore={() => handleTabChange('home')} />;
+  }
 
   return (
     <div className="min-h-screen w-full bg-white text-slate-900 font-sans flex flex-col justify-between selection:bg-red-600 selection:text-white" id="mdautotech-portal">
@@ -210,13 +243,14 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 5: MANUFACTURING CAPABILITIES */}
-        {activeTab === 'manufacturing' && (
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-6">
-            <ManufacturingCapabilities
-              onOpenQuoteModal={() => handleOpenQuoteModal()}
-            />
-          </div>
+        {/* TAB 5: ORDERS & CONSIGNMENT TRACKING (Replaced Manufacturing) */}
+        {(activeTab === 'orders' || activeTab === 'manufacturing') && (
+          <UserOrdersPage
+            onOpenQuoteModal={(prodName) => handleOpenQuoteModal(prodName)}
+            onNavigateProducts={() => handleTabChange('products')}
+            onNavigateAuth={() => handleTabChange('auth')}
+            onAddToCart={handleAddToCart}
+          />
         )}
 
         {/* TAB 6: ABOUT US */}
@@ -224,6 +258,16 @@ export default function App() {
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-6">
             <AboutUs />
           </div>
+        )}
+
+        {/* TAB 7: PARTNER AUTH (LOGIN / REGISTER) */}
+        {activeTab === 'auth' && (
+          <AuthPage
+            onNavigateHome={() => handleTabChange('home')}
+            onNavigateProducts={() => handleTabChange('products')}
+            onOpenQuoteModal={() => handleOpenQuoteModal()}
+            onNavigateAdmin={() => handleTabChange('admin')}
+          />
         )}
 
       </main>
@@ -239,11 +283,11 @@ export default function App() {
             {/* Close Button - Explicit close action */}
             <button
               onClick={() => setQuoteModalOpen(false)}
-              className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 px-2.5 sm:px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white font-mono font-bold text-[10px] sm:text-xs uppercase tracking-wider rounded-full shadow-md transition-all border border-slate-700 flex items-center gap-1 cursor-pointer z-30 group hover:scale-105"
+              className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white font-mono font-bold text-xs tracking-wider rounded-full shadow-md transition-all border border-slate-700 flex items-center gap-1.5 cursor-pointer z-30 group hover:scale-105"
               aria-label="Close modal"
               title="Close quotation"
             >
-              <span>CLOSE</span>
+              <span>Close</span>
               <X className="w-3.5 h-3.5 text-white group-hover:rotate-90 transition-transform duration-300" />
             </button>
 
@@ -255,6 +299,10 @@ export default function App() {
                 onUpdateCart={setCartItems}
                 onClearCart={handleClearCart}
                 onCloseModal={() => setQuoteModalOpen(false)}
+                onNavigateAuth={() => {
+                  setQuoteModalOpen(false);
+                  handleTabChange('auth');
+                }}
               />
             </div>
           </div>

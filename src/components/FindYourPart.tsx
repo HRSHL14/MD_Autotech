@@ -20,38 +20,38 @@ export default function FindYourPart({ setActiveTab, onSelectProduct }: FindYour
   const featuredProducts = [
     {
       id: 'md2031',
-      brand: 'HERO',
-      name: 'HR PASSION PLATED',
+      brand: 'Hero',
+      name: 'HR Passion Plated',
       partNo: 'MD2031',
       category: 'Rear Shock Absorber',
-      vehicleModel: 'HERO PASSION',
+      vehicleModel: 'Hero Passion',
       imageUrl: '/md-auto-images/md2031-hr-passion-plated.png',
     },
     {
       id: 'md1002',
-      brand: 'HONDA',
-      name: 'HONDA SHINE RED',
+      brand: 'Honda',
+      name: 'Honda Shine Red',
       partNo: 'MD1002',
       category: 'Rear Shock Absorber',
-      vehicleModel: 'HONDA SHINE',
+      vehicleModel: 'Honda Shine',
       imageUrl: '/md-auto-images/md1002-honda-shine-red.png',
     },
     {
       id: 'md3004',
-      brand: 'BAJAJ',
-      name: 'BAJAJ COMFORTEC',
+      brand: 'Bajaj',
+      name: 'Bajaj Comfortec',
       partNo: 'MD3004',
       category: 'Rear Shock Absorber',
-      vehicleModel: 'BAJAJ PLATINA / COMFORTEC',
+      vehicleModel: 'Bajaj Platina / Comfortec',
       imageUrl: '/md-auto-images/md3004-bajaj-comfortec.png',
     },
     {
       id: 'md4003',
       brand: 'TVS',
-      name: 'TVS STAR CITY+ RED',
+      name: 'TVS Star City+ Red',
       partNo: 'MD4003',
       category: 'Rear Shock Absorber',
-      vehicleModel: 'TVS STAR CITY+',
+      vehicleModel: 'TVS Star City+',
       imageUrl: '/md-auto-images/md4003-tvs-star-city-plus.png',
     },
   ];
@@ -77,7 +77,7 @@ export default function FindYourPart({ setActiveTab, onSelectProduct }: FindYour
         {/* Section Header */}
         <ScrollReveal direction="up" delay={0}>
           <div className="text-center max-w-4xl mx-auto space-y-1.5">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-slate-900 uppercase font-heading tracking-tight leading-tight sm:whitespace-nowrap">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-slate-900 font-heading tracking-tight leading-tight sm:whitespace-nowrap">
               Explore Our <span className="text-red-600">Suspension Solutions</span>
             </h2>
             <p className="text-slate-600 text-xs sm:text-sm font-sans leading-relaxed">
@@ -96,7 +96,7 @@ export default function FindYourPart({ setActiveTab, onSelectProduct }: FindYour
               >
                 {/* Top Technical Metadata */}
                 <div className="flex items-center justify-between font-sans text-[11px] sm:text-xs pb-1.5 border-b border-slate-100">
-                  <span className="font-extrabold text-red-600 uppercase tracking-wide truncate">{prod.brand}</span>
+                  <span className="font-extrabold text-red-600 tracking-wide truncate">{prod.brand}</span>
                   <div className="flex items-center gap-1 shrink-0">
                     <span className="w-1.5 h-2.5 bg-red-600 rounded-full" />
                     <span className="font-mono font-bold text-slate-900 tracking-wider text-[11px] sm:text-xs">{prod.partNo}</span>
@@ -116,7 +116,7 @@ export default function FindYourPart({ setActiveTab, onSelectProduct }: FindYour
                 {/* Product Details */}
                 <div className="pt-1.5 border-t border-slate-100">
                   <div className="space-y-0.5 text-left min-w-0">
-                    <h3 className="text-xs sm:text-sm font-black text-slate-900 uppercase font-heading tracking-tight sm:group-hover:text-red-600 transition-colors leading-tight truncate">
+                    <h3 className="text-xs sm:text-sm font-black text-slate-900 font-heading tracking-tight sm:group-hover:text-red-600 transition-colors leading-tight truncate">
                       {prod.name}
                     </h3>
                     <p className="text-[10px] sm:text-xs text-slate-500 font-sans font-medium truncate">
@@ -137,9 +137,9 @@ export default function FindYourPart({ setActiveTab, onSelectProduct }: FindYour
               if (setActiveTab) setActiveTab('products');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="cursor-pointer px-9 py-3.5 bg-gradient-to-r from-red-600 via-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-mono font-bold text-xs sm:text-sm uppercase tracking-wider rounded-full shadow-lg shadow-red-950/20 hover:shadow-xl transition-all transform hover:scale-[1.03] active:scale-[0.98] flex items-center gap-2.5 group border border-red-500/40"
+            className="cursor-pointer px-9 py-3.5 bg-gradient-to-r from-red-600 via-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-mono font-bold text-xs sm:text-sm tracking-wider rounded-full shadow-lg shadow-red-950/20 hover:shadow-xl transition-all transform hover:scale-[1.03] active:scale-[0.98] flex items-center gap-2.5 group border border-red-500/40"
           >
-            <span>VIEW PRODUCTS</span>
+            <span>View Products</span>
             <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
