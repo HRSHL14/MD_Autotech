@@ -117,7 +117,7 @@ export default function SuspensionOverview({ setActiveTab }: SuspensionOverviewP
           muted
           playsInline
           webkit-playsinline="true"
-          preload="auto"
+          preload="metadata"
           className="w-full h-full object-cover object-center lg:-translate-x-[18%] scale-[1.1] sm:scale-[1.4] lg:scale-[1.45] filter brightness-135 contrast-115 saturate-[1.10] transition-transform duration-700"
         >
           <source src="/videos/susp-vid-new.mp4" type="video/mp4" />

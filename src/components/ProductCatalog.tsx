@@ -156,6 +156,7 @@ export default function ProductCatalog({ onOpenQuoteModal, onAddToCart, cartItem
                           alt={prod.name}
                           className="w-full h-full object-contain scale-120 sm:scale-105 group-hover:scale-125 sm:group-hover:scale-110 transition-transform duration-300 drop-shadow-sm"
                           loading="lazy"
+                          decoding="async"
                         />
                         <span className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 px-1.5 py-0.5 sm:px-2.5 sm:py-1 bg-slate-900/90 backdrop-blur-xs text-white font-mono font-bold text-[8px] sm:text-[10px] rounded sm:rounded-full shadow-sm">
                           #{prod.partNo}

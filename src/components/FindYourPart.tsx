@@ -110,6 +110,7 @@ export default function FindYourPart({ setActiveTab, onSelectProduct }: FindYour
                     alt={prod.name}
                     className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-sm"
                     loading="lazy"
+                    decoding="async"
                   />
                 </div>
 
